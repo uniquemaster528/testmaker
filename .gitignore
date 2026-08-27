@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env
+*.pdf
+1.pdf
+debug.py
+dist/
+build/
+*.spec

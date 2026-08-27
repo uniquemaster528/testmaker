@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijital Optik - Akıllı Kütüphane</title>
+    <script src="pdf.min.js"></script>
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js';</script>
+    <style>
+        :root {
+            --p: #0984e3;
+            --s: #27ae60;
+            --d: #2d3436;
+            --bg: #f5f6fa;
+            --purple: #8e44ad;
+            --orange: #e67e22;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            display: flex;
+            margin: 0;
+            background: var(--bg);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #home-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 2000;
+            background: var(--d);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        #floating-timer {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(45, 52, 54, 0.9);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            z-index: 2500;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #floating-time-display {
+            font-size: 26px;
+            font-weight: bold;
+            font-family: monospace;
+            letter-spacing: 2px;
+            color: #f1c40f;
+        }
+
+        #viewer {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        #upload-zone {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            width: 95%;
+            max-width: 600px;
+            margin-top: 50px;
+        }
+
+        .upload-btn {
+            background: var(--p);
+            color: white;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .lib-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--d);
+            margin-bottom: 10px;
+            text-align: left;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .lib-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .lib-item {
+            background: #f8f9fa;
+            border: 1px solid #dfe6e9;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .lib-item:hover {
+            background: #e8f4fd;
+            border-color: var(--p);
+            transform: translateX(3px);
+        }
+
+        .lib-item-name {
+            font-weight: 600;
+            color: var(--d);
+            font-size: 14px;
+        }
+
+        .lib-item-btn {
+            background: var(--s);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #pdf-render-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform-origin: top center;
+            transition: transform 0.1s ease;
+        }
+
+        .page-box {
+            position: relative;
+            margin-bottom: 30px;
+            background: white;
+            box-shadow: 0 12px 45px rgba(0, 0, 0, 0.18);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 50;
+        }
+
+        .placeholder {
+            background: #f8f9fa;
+            border: 2px dashed #ced4da;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .hitbox {
+            position: absolute;
+            background: rgba(9, 132, 227, 0.15);
+            border: 2px solid #0984e3;
+            cursor: pointer;
+            z-index: 100;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hitbox:hover {
+            background: rgba(9, 132, 227, 0.35);
+            transform: scale(1.04);
+        }
+
+        .hitbox.selected {
+            background: rgba(39, 174, 96, 0.45) !important;
+            border: 3px solid #1e8449 !important;
+            box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.2);
+        }
+
+        .hitbox.wrong {
+            background: #ff6b6b !important;
+            border: 3px solid #c0392b !important;
+        }
+
+        .hitbox.correct-answer {
+            background: #2ecc71 !important;
+            border: 3px solid #27ae60 !important;
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.6);
+        }
+
+        .label-tag {
+            position: absolute;
+            z-index: 102;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            padding: 3px 6px;
+            border-radius: 4px;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .label-wrong {
+            background: #c0392b;
+            left: 110%;
+            top: -10px;
+        }
+
+        .label-correct {
+            background: #27ae60;
+            left: 110%;
+            top: -10px;
+        }
+
+        #panel-toggle {
+            position: fixed;
+            top: 20px;
+            right: 380px;
+            z-index: 2000;
+            background: var(--p);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        #panel-toggle.panel-hidden {
+            right: 20px;
+            background: #636e72;
+        }
+
+        #panel {
+            width: 380px;
+            background: white;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform 0.3s ease, margin-right 0.3s ease;
+        }
+
+        #panel.hidden {
+            transform: translateX(100%);
+            margin-right: -380px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #e1e8ed;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card h3 {
+            margin: 0;
+            color: var(--d);
+            font-size: 14px;
+            text-align: center;
+            border-bottom: 2px solid #dfe6e9;
+            padding-bottom: 5px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 50px;
+            font-family: monospace;
+            font-size: 13px;
+            padding: 10px;
+            border: 2px solid #dfe6e9;
+            border-radius: 7px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            width: 100%;
+            transition: all 0.25s;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--p);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--s);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            color: white;
+        }
+
+        .btn-orange {
+            background: var(--orange);
+            color: white;
+        }
+
+        .table-container {
+            max-height: 140px;
+            overflow-y: auto;
+            border: 1px solid #dfe6e9;
+            border-radius: 6px;
+            background: white;
+            scroll-behavior: smooth;
+        }
+
+        .key-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .key-table th {
+            position: sticky;
+            top: 0;
+            background: #f1f2f6;
+            padding: 6px;
+            border-bottom: 2px solid #dfe6e9;
+            z-index: 10;
+        }
+
+        .key-table td {
+            padding: 5px;
+            text-align: center;
+            border-bottom: 1px solid #f1f2f6;
+            transition: background-color 0.3s;
+        }
+
+        .cell-ans {
+            font-weight: bold;
+            color: var(--p);
+            cursor: pointer;
+            background: #e8f4fd;
+            border-radius: 4px;
+            padding: 2px 6px;
+        }
+
+        .btn-shift {
+            background: #f1f2f6;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 2px 6px;
+            font-size: 11px;
+        }
+
+        #answer-counter {
+            background: #ecf0f1;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .counter-number {
+            font-size: 22px;
+            color: var(--p);
+        }
+
+        #stats-card {
+            display: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 11px 20px;
+            border-radius: 8px;
+            z-index: 999;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0)
+            }
+        }
+
+        #loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.92);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        #loading.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 45px;
+            height: 45px;
+            border: 5px solid #eee;
+            border-top-color: var(--p);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #page-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 400px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            z-index: 900;
+            display: none;
+            transition: right 0.3s ease;
+        }
+
+        .timer-inputs {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-inputs input {
+            width: 60px;
+            padding: 6px;
+            text-align: center;
+            border: 2px solid #dfe6e9;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="floating-timer">
+        <span id="floating-time-display">00:00:00</span>
+        <button id="btn-pause-resume" class="btn btn-orange" style="padding: 6px 12px; width:auto; margin:0;"
+            onclick="togglePauseResume()">⏸️ Duraklat</button>
+        <button id="btn-finish-timer" class="btn btn-danger" style="padding: 6px 12px; width:auto; margin:0;"
+            onclick="finishTimer(false)">🛑 Bitir</button>
+    </div>
+
+    <button id="home-btn" onclick="returnToHome()">🏠 Ana Sayfaya Dön</button>
+    <button id="panel-toggle" title="Paneli Göster/Gizle">☰</button>
+
+    <div id="viewer">
+        <div id="upload-zone">
+            <h2 style="margin-top:0; color:var(--d);">📚 Akıllı Test Kütüphanem</h2>
+            <button class="upload-btn" onclick="triggerPythonPdfSelect()">➕ Kütüphaneye Yeni Kitap/PDF Ekle</button>
+            <div class="lib-title">Kayıtlı Kitaplarım</div>
+            <div id="library-container" class="lib-list">
+                <div style="color:#999; font-style:italic; text-align:center; padding:20px;">Kütüphane taranıyor...
+                </div>
+            </div>
+        </div>
+        <div id="pdf-render-area"></div>
+    </div>
+
+    <div id="panel">
+        <div class="card" id="timer-setup-card">
+            <h3>⏳ Sınav Süresi (Kurulum)</h3>
+            <div id="timer-setup" class="timer-inputs">
+                <input type="number" id="timer-duration" min="1" max="300" value="45" placeholder="Dk">
+                <span style="font-size:12px; font-weight:600;">Dakika</span>
+                <button class="btn btn-success" style="padding: 6px 12px; width:auto;" onclick="startCountdown()">🚀
+                    Başlat</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>🛠️ Optik Kutu Düzenleme (Tanrı Modu)</h3>
+            <div style="display: flex; gap: 8px;">
+                <button id="btn-add-hitbox" class="btn btn-primary" onclick="toggleAddMode()">➕ Şık Ekle</button>
+                <button id="btn-delete-hitbox" class="btn btn-danger" onclick="toggleDeleteMode()">🗑️ Şık Sil</button>
+            </div>
+            <button class="btn btn-purple" style="margin-top:5px;" onclick="saveSessionToDisk(true)">💾 İlerlemeyi
+                Kaydet</button>
+            <button class="btn btn-orange" style="margin-top:5px;" onclick="scanMissingWithOCR()">📡 Boş Sayfaları Yerel
+                OCR ile Tara</button>
+            <div id="last-clicked-info"
+                style="font-size:13px; color:var(--p); text-align:center; font-weight:bold; margin-top:8px;">Son
+                Tıklanan Soru: -</div>
+        </div>
+        <div class="card">
+            <h3>🎤 Cevap Anahtarı (Sesli Giriş)</h3>
+            <button class="btn btn-purple" onclick="extractKeyWithAI()"
+                style="margin-bottom: 8px; font-weight: bold;">🤖 Yapay Zeka ile PDF'ten Oku</button>
+            <button id="voice-btn" class="btn btn-primary" onclick="toggleVoice()">🎤 Sesli Dinleme (Başlat)</button>
+            <textarea id="ans-input" placeholder='Klavyeden: ABCDE... veya 1.A 2.B'></textarea>
+            <div style="display: flex; gap: 4px; margin-top: 4px;">
+                <button class="btn btn-orange" onclick="loadKey()"
+                    style="flex: 1; font-size:11px; padding: 8px; min-width: 0;">✅ Onayla</button>
+                <button class="btn btn-primary" onclick="downloadTxtBackup()"
+                    style="flex: 1; font-size:11px; padding: 8px; min-width: 0;">💾 İndir</button>
+                <label for="file-backup-upload" class="btn btn-purple"
+                    style="flex: 1; font-size:11px; margin: 0; padding: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; min-width: 0;">📂
+                    Yedek</label>
+                <input type="file" id="file-backup-upload" accept=".txt" style="display:none;"
+                    onchange="uploadTxtBackup(event)">
+                <button class="btn btn-danger" onclick="clearAnswerKey()"
+                    style="flex: 1; font-size:11px; padding: 8px; min-width: 0;">🗑️ Sil</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>📋 Canlı Cevap Anahtarı Tablosu</h3>
+            <div class="table-container" id="key-table-container">
+                <table class="key-table">
+                    <thead>
+                        <tr>
+                            <th>Soru</th>
+                            <th>Cevap</th>
+                            <th>Hizala</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <tr>
+                            <td colspan="3" style="color:#999; font-style:italic;">Anahtar yüklenmedi</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div id="answer-counter" class="card">
+            <span>Cevaplanan:</span>
+            <span class="counter-number" id="counter">0</span>
+        </div>
+        <button class="btn btn-danger" onclick="clearAll()">🗑️ Tümünü Temizle</button>
+        <button class="btn btn-success" onclick="finalize()" id="finalize-btn" disabled>🏁 Sonuçları Gör</button>
+        <div id="stats-card"></div>
+    </div>
+
+    <div id="loading">
+        <div class="spinner"></div>
+        <div style="color:var(--d); font-weight:600">Lütfen Bekleyin...</div>
+    </div>
+    <div id="page-indicator">Sayfa <span id="current-page">0</span> / <span id="total-pages">0</span></div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let currentZoom = 1.0;
+        let userAnswers = {}; let masterKey = {}; let jsonData = []; let pdfDoc = null; window.lastClickedQuestion = null; const renderedPages = new Set();
+        const panel = document.getElementById('panel'); const panelToggle = document.getElementById('panel-toggle'); let panelVisible = true;
+        let activeBookName = "";
+        let countdownInterval = null; let autoSaveInterval = null; let timerPaused = false; let remainingSeconds = 0;
+
+        function safeText(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+        function initLibrary() {
+            if (window.pywebview && window.pywebview.api) { refreshLibraryList(); setupAutoSave(); }
+            else { setTimeout(initLibrary, 100); }
+        }
+        window.addEventListener('DOMContentLoaded', initLibrary);
+
+        function parsePageRange(text) {
+                const nums = new Set();
+                const parts = String(text).split(/[,;\s]+/).filter(Boolean);
+                for (const part of parts) {
+                    if (/^\d+$/.test(part)) nums.add(parseInt(part));
+                    else {
+                        const m = part.match(/^(\d+)\s*-\s*(\d+)$/);
+                        if (m) { let a = +m[1], b = +m[2]; if (a > b) [a, b] = [b, a]; for (let i = a; i <= b; i++) nums.add(i); }
+                    }
+                }
+                return [...nums].sort((a, b) => a - b);
+            }
+
+            function commitKeys(map) {
+                const nums = Object.keys(map).map(Number).sort((a, b) => a - b);
+                if (!nums.length) return;
+                nums.forEach(n => { masterKey[String(n)] = map[String(n)]; });
+                renderKeyTable(); syncTextarea(); updateCounter();
+                saveSessionToDisk(false);
+                showToast(`✅ ${nums.length} cevap, ${nums[0]}–${nums[nums.length - 1]} arası sorulara yazıldı.`, "success");
+            }
+
+            function writeKeysWithOffset(keyObj) {
+                const localNums = Object.keys(keyObj).map(Number).sort((a, b) => a - b);
+                if (localNums.length === 0) { showToast("Cevap bulunamadı.", "error"); return; }
+                const filledSet = new Set(Object.keys(masterKey).map(Number).filter(n => !isNaN(n)));
+                const opticalSet = new Set();
+                jsonData.forEach(p => (getVal(p, 'choices') || []).forEach(c => {
+                    const q = parseInt(String(getVal(c, 'parent_question') || '').replace(/\s+/g, ''));
+                    if (!isNaN(q)) opticalSet.add(q);
+                }));
+                const allNums = [...opticalSet].sort((a, b) => a - b);
+                const toRanges = arr => {
+                    const out = [];
+                    arr.forEach(n => { if (out.length && out[out.length - 1][1] === n - 1) out[out.length - 1][1] = n; else out.push([n, n]); });
+                    return out.map(r => r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`).join(', ');
+                };
+                const filledInOptical = allNums.filter(n => filledSet.has(n));
+                const missingInOptical = allNums.filter(n => !filledSet.has(n));
+                const filledText = filledInOptical.length ? toRanges(filledInOptical) : '—';
+                const missingText = missingInOptical.length ? toRanges(missingInOptical) : '—';
+                const suggested = missingInOptical[0] || (filledInOptical.length ? Math.max(...filledInOptical) + 1 : 1);
+                const startInput = prompt(
+                    `🤖 ${localNums.length} cevap bulundu.\n✅ Dolu aralıklar: ${filledText}\n❓ Boş aralıklar: ${missingText}\nCevaplar hangi sorudan başlasın? (Öneri: ${suggested})`,
+                    String(suggested)
+                );
+                if (!startInput) { showToast("İşlem iptal edildi, cevaplar yazılmadı.", "info"); return; }
+                const start = parseInt(startInput) || 1;
+                const offset = start - localNums[0];
+                const map = {};
+                localNums.forEach(l => { map[String(l + offset)] = keyObj[String(l)]; });
+                commitKeys(map);
+            }
+
+            async function extractKeyWithAI() {
+                if (!window.pywebview || !window.pywebview.api) return showToast("Backend bağlantısı yok!", "error");
+
+                const pageInput = prompt("Cevap anahtarının bulunduğu sayfa(lar):\nTek sayfa: 5   |   Çoklu: 5,6,7   |   Aralık: 5-7", "1");
+                if (!pageInput) return;
+                const pages = parsePageRange(pageInput);
+                if (!pages.length) return showToast("Geçerli sayfa girilmedi.", "error");
+
+                document.getElementById('loading').classList.add('show');
+                const perPage = [];
+                try {
+                    for (let i = 0; i < pages.length; i++) {
+                        const p = pages[i];
+                        document.querySelector('#loading div:last-child').textContent = `Sayfa ${p} okunuyor... (${i + 1}/${pages.length})`;
+                        const res = await window.pywebview.api.extract_key_with_ai(p);
+                        if (res.success && res.key && Object.keys(res.key).length) perPage.push({ page: p, key: res.key });
+                        else showToast(`Sayfa ${p}: cevap bulunamadı.`, "error");
+                    }
+                    if (!perPage.length) { showToast("Hiçbir sayfada cevap bulunamadı.", "error"); return; }
+
+                    // Sayfalar arasında numara çakışması var mı? (her sayfa 1'den mi başlıyor?)
+                    const seen = new Set(); let overlap = false;
+                    perPage.forEach(it => Object.keys(it.key).forEach(k => { if (seen.has(k)) overlap = true; seen.add(k); }));
+
+                    if (!overlap) {
+                        // Numaralar sayfalar boyunca akıyor → birleştir, tek ofset uygula
+                        const merged = {};
+                        perPage.forEach(it => Object.assign(merged, it.key));
+                        writeKeysWithOffset(merged);
+                    } else {
+                        // Numaralar her sayfada yeniden başlıyor → zincirle
+                        const existingNums = Object.keys(masterKey).map(Number).filter(n => !isNaN(n));
+                        const suggested = existingNums.length ? Math.max(...existingNums) + 1 : 1;
+                        const startInput = prompt(
+                            `Sayfalarda numaralandırma yeniden başlıyor; cevaplar zincirlenecek.\nİlk sayfanın cevabı hangi sorudan başlasın? (Öneri: ${suggested})`,
+                            String(suggested)
+                        );
+                        if (!startInput) { showToast("İşlem iptal edildi.", "info"); return; }
+                        let cursor = parseInt(startInput) || 1;
+                        const map = {};
+                        perPage.forEach(it => {
+                            const locals = Object.keys(it.key).map(Number).sort((a, b) => a - b);
+                            const off = cursor - locals[0];
+                            locals.forEach(l => { map[String(l + off)] = it.key[String(l)]; });
+                            cursor += locals.length;
+                        });
+                        commitKeys(map);
+                    }
+                } catch (e) {
+                    showToast("❌ Yapay zeka sunucusuna bağlanılamadı.", "error");
+                } finally {
+                    document.getElementById('loading').classList.remove('show');
+                }
+            }
+
+        async function scanMissingWithOCR() {
+            if (!window.pywebview || !activeBookName) return showToast("Önce bir kitap yükleyin!", "error");
+            const missing = jsonData.filter(p => (getVal(p, 'choices') || []).length === 0)
+                .map(p => parseInt(getVal(p, 'page'))).filter(n => !isNaN(n)).sort((a, b) => a - b);
+            if (missing.length === 0) return showToast("Boş sayfa yok, her şey tamam! ✅", "success");
+            const status = await window.pywebview.api.get_ocr_status();
+            if (!status.available) return showToast("❌ RapidOCR kurulu değil. Terminal: pip install rapidocr-onnxruntime", "error");
+            if (!confirm(`${missing.length} boş sayfa yerel OCR ile taranacak.\nDevam edilsin mi?`)) return;
+            document.getElementById('loading').classList.add('show');
+            let nextQ = 1;
+            jsonData.forEach(p => (getVal(p, 'choices') || []).forEach(c => {
+                const q = parseInt(String(c.parent_question)); if (!isNaN(q) && q >= nextQ) nextQ = q + 1;
+            }));
+            let totalAdded = 0, done = 0;
+            for (const pn of missing) {
+                document.querySelector('#loading div:last-child').textContent = `Sayfa ${pn} taranıyor... (${done + 1}/${missing.length})`;
+                try {
+                    const res = await window.pywebview.api.ocr_parse_page(pn, nextQ);
+                    if (res.success) {
+                        const pd = jsonData.find(p => parseInt(getVal(p, 'page')) === pn);
+                        if (pd) pd.choices = (pd.choices || []).concat(res.choices);
+                        nextQ = res.next_q; totalAdded += res.questions;
+                    }
+                } catch (e) { }
+                done++;
+            }
+            renumberAllQuestions();
+            rebuildViewer();
+            renderKeyTable(); syncTextarea(); updateCounter();
+            saveSessionToDisk(false);
+            document.getElementById('loading').classList.remove('show');
+            showToast(`✅ OCR tamam: ${totalAdded} soru bulundu ve fiziksel sıraya göre numaralandırıldı.`, "success");
+        }
+
+        function renumberAllQuestions() {
+            const sortedPages = jsonData.map(p => parseInt(getVal(p, 'page'))).filter(n => !isNaN(n)).sort((a, b) => a - b);
+            const mapOldNew = {}; let next = 1;
+            sortedPages.forEach(pn => {
+                const pd = jsonData.find(p => parseInt(getVal(p, 'page')) === pn);
+                const choices = getVal(pd, 'choices') || [];
+                const seq = [];
+                choices.forEach(c => { const q = String(c.parent_question); if (!seq.includes(q)) seq.push(q); });
+                seq.forEach(oldQ => { mapOldNew[oldQ] = next; next++; });
+                choices.forEach(c => { c.parent_question = mapOldNew[String(c.parent_question)]; });
+            });
+            const newUA = {}; Object.keys(userAnswers).forEach(k => { const m = mapOldNew[k]; if (m) newUA[String(m)] = userAnswers[k]; });
+            userAnswers = newUA;
+            const newMK = {}; Object.keys(masterKey).forEach(k => { const m = mapOldNew[k]; if (m) newMK[String(m)] = masterKey[k]; });
+            masterKey = newMK;
+        }
+
+        function rebuildViewer() {
+            renderedPages.clear();
+            document.getElementById('pdf-render-area').innerHTML = '';
+            jsonData.forEach(pd => {
+                const pageNum = parseInt(getVal(pd, 'page'));
+                if (pageNum && pdfDoc && pageNum <= pdfDoc.numPages) {
+                    const ph = document.createElement('div'); ph.className = 'page-box placeholder'; ph.dataset.page = pageNum; ph.style.height = '820px';
+                    ph.innerHTML = `<div class="page-number">S.${pageNum}</div><div style="opacity:0.5">⏳ Kaydırınca yüklenecek...</div>`;
+                    document.getElementById('pdf-render-area').appendChild(ph); observer.observe(ph);
+                }
+            });
+        }
+
+        function returnToHome() {
+            if (activeBookName) saveSessionToDisk(false);
+            finishTimer(true);
+            activeBookName = ""; jsonData = []; masterKey = {}; userAnswers = {}; pdfDoc = null; window.lastClickedQuestion = null; renderedPages.clear(); lastVoiceQuestionNum = null;
+            document.getElementById('pdf-render-area').innerHTML = '';
+            currentZoom = 1.0; document.getElementById('pdf-render-area').style.transform = `scale(${currentZoom})`;
+            document.getElementById('upload-zone').style.display = 'block';
+            document.getElementById('home-btn').style.display = 'none';
+            document.getElementById('page-indicator').style.display = 'none';
+            document.getElementById('stats-card').style.display = 'none';
+            document.getElementById('ans-input').value = '';
+            renderKeyTable(); updateCounter(); refreshLibraryList();
+            showToast("🏠 Ana sayfaya dönüldü.", "info");
+        }
+
+        function setupAutoSave() {
+            if (autoSaveInterval) clearInterval(autoSaveInterval);
+            autoSaveInterval = setInterval(() => { if (activeBookName) saveSessionToDisk(false); }, 30 * 60 * 1000);
+        }
+
+        function startCountdown() {
+            const minutesInput = document.getElementById('timer-duration').value;
+            if (!minutesInput || minutesInput <= 0) return showToast("Lütfen geçerli bir süre girin!", "error");
+            clearInterval(countdownInterval);
+            remainingSeconds = parseInt(minutesInput) * 60;
+            timerPaused = false;
+            document.getElementById('timer-setup-card').style.display = 'none';
+            document.getElementById('floating-timer').style.display = 'flex';
+            const btnPause = document.getElementById('btn-pause-resume');
+            btnPause.innerHTML = '⏸️ Duraklat'; btnPause.classList.replace('btn-success', 'btn-orange');
+            updateTimerDisplay();
+            countdownInterval = setInterval(() => {
+                if (!timerPaused) {
+                    remainingSeconds--; updateTimerDisplay();
+                    if (remainingSeconds <= 0) { finishTimer(true); alert("⏰ Sınav süreniz başarıyla sona erdi!"); finalize(); }
+                }
+            }, 1000);
+            showToast(`⏳ ${minutesInput} dakikalık sınav başladı!`, "info");
+        }
+
+        function togglePauseResume() {
+            timerPaused = !timerPaused; const btn = document.getElementById('btn-pause-resume');
+            if (timerPaused) { btn.innerHTML = '▶️ Devam Et'; btn.classList.replace('btn-orange', 'btn-success'); showToast('⏸️ Sınav duraklatıldı.', 'info'); }
+            else { btn.innerHTML = '⏸️ Duraklat'; btn.classList.replace('btn-success', 'btn-orange'); showToast('▶️ Sınav devam ediyor.', 'info'); }
+        }
+
+        function finishTimer(silent = false) {
+            clearInterval(countdownInterval); document.getElementById('floating-timer').style.display = 'none'; document.getElementById('timer-setup-card').style.display = 'flex';
+            if (!silent) { showToast('🛑 Sınav bitirildi ve sonuçlar hesaplandı.', 'info'); finalize(); }
+        }
+
+        function updateTimerDisplay() {
+            let hrs = Math.floor(remainingSeconds / 3600); let mins = Math.floor((remainingSeconds % 3600) / 60); let secs = remainingSeconds % 60;
+            document.getElementById('floating-time-display').textContent = (hrs < 10 ? "0" : "") + hrs + ":" + (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
+        }
+
+        async function refreshLibraryList() {
+            const container = document.getElementById('library-container');
+            if (!window.pywebview || !window.pywebview.api) { container.innerHTML = '<div style="color:red; text-align:center;">Backend bağlantısı kurulamadı!</div>'; return; }
+            try {
+                const result = await window.pywebview.api.get_library();
+                if (result.success && result.library.length > 0) {
+                    container.innerHTML = '';
+                    result.library.forEach(name => {
+                        const item = document.createElement('div'); item.className = 'lib-item';
+                        const nameSpan = document.createElement('span'); nameSpan.className = 'lib-item-name'; nameSpan.textContent = `📄 ${name}`;
+                        const btn = document.createElement('button'); btn.className = 'lib-item-btn'; btn.textContent = '▶ Çözmeye Başla'; btn.onclick = () => loadSelectedBook(name);
+                        item.appendChild(nameSpan); item.appendChild(btn); container.appendChild(item);
+                    });
+                } else { container.innerHTML = '<div style="color:#999; font-style:italic; text-align:center; padding:20px;">Kütüphaneniz henüz boş. Yukarıdan PDF ekleyin!</div>'; }
+            } catch (e) { showToast("Kütüphane yüklenirken hata oluştu.", "error"); }
+        }
+
+        async function triggerPythonPdfSelect() {
+            if (!window.pywebview) return;
+            document.getElementById('loading').classList.add('show');
+            try {
+                const result = await window.pywebview.api.select_and_parse_pdf();
+                if (result.success) { await refreshLibraryList(); showToast("✅ Kitap kütüphaneye başarıyla eklendi!", "success"); loadSelectedBook(result.bookName); }
+                else { showToast("❌ " + result.error, "error"); }
+            } catch (e) { showToast("Sistem hatası: PDF işlenemedi.", "error"); }
+            document.getElementById('loading').classList.remove('show');
+        }
+
+        async function loadSelectedBook(bookName) {
+            document.getElementById('loading').classList.add('show');
+            activeBookName = bookName; finishTimer(true);
+            try {
+                const result = await window.pywebview.api.load_book_data(bookName);
+                if (result.success) {
+                    jsonData = result.data.jsonData || []; masterKey = result.data.answerKey || {}; userAnswers = result.data.userAnswers || {};
+                    pdfDoc = await pdfjsLib.getDocument('current.pdf').promise;
+                    document.getElementById('total-pages').textContent = pdfDoc.numPages;
+                    document.getElementById('pdf-render-area').innerHTML = ''; renderedPages.clear();
+                    jsonData.forEach(pd => {
+                        const pageNum = parseInt(getVal(pd, 'page'));
+                        if (pageNum && pageNum <= pdfDoc.numPages) {
+                            const ph = document.createElement('div'); ph.className = 'page-box placeholder'; ph.dataset.page = pageNum; ph.style.height = '820px';
+                            ph.innerHTML = `<div class="page-number">S.${pageNum}</div><div style="opacity:0.5">⏳ Kaydırınca yüklenecek...</div>`;
+                            document.getElementById('pdf-render-area').appendChild(ph); observer.observe(ph);
+                        }
+                    });
+                    document.getElementById('upload-zone').style.display = 'none'; document.getElementById('home-btn').style.display = 'block'; document.getElementById('page-indicator').style.display = 'block';
+                    renderKeyTable(); syncTextarea(); updateCounter();
+                    const emptyCount = jsonData.filter(p => (getVal(p, 'choices') || []).length === 0).length;
+                    if (emptyCount > 0) showToast(`⚠️ ${emptyCount} sayfada şık bulunamadı (tarama olabilir). Panelden 'OCR ile Tara' butonunu kullanın.`, "info");
+                    showToast(`🎯 ${bookName} yüklendi. Başarılar!`, "success");
+                } else { showToast("Kitap verisi yüklenemedi!", "error"); }
+            } catch (e) { showToast("PDF veya Veri Hatası!", "error"); }
+            document.getElementById('loading').classList.remove('show');
+        }
+
+        async function saveSessionToDisk(showNotification = true) {
+            if (!window.pywebview || !activeBookName) return;
+            const package = { "jsonData": jsonData, "answerKey": masterKey, "userAnswers": userAnswers };
+            try {
+                const result = await window.pywebview.api.save_book_data(activeBookName, JSON.stringify(package));
+                if (result.success && showNotification) showToast("💾 Tüm ilerleme kaydedildi!", "success");
+            } catch (e) { showToast("Kaydetme hatası!", "error"); }
+        }
+
+        panelToggle.addEventListener('click', () => {
+            panelVisible = !panelVisible;
+            if (panelVisible) {
+                panel.classList.remove('hidden'); panelToggle.classList.remove('panel-hidden'); panelToggle.innerHTML = '☰'; panelToggle.style.right = '380px'; document.getElementById('page-indicator').style.right = '400px';
+            } else {
+                panel.classList.add('hidden'); panelToggle.classList.add('panel-hidden'); panelToggle.innerHTML = '◀'; panelToggle.style.right = '20px'; document.getElementById('page-indicator').style.right = '20px';
+            }
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && pdfDoc) {
+                    const pageNum = parseInt(entry.target.dataset.page);
+                    if (!renderedPages.has(pageNum)) { renderPage(pageNum); renderedPages.add(pageNum); }
+                }
+            });
+        }, { root: document.getElementById('viewer'), rootMargin: '300px' });
+
+        function getVal(obj, key) { return obj ? (obj[key] || obj[key + " "] || obj[key.trim()] || null) : null; }
+        function showToast(msg, type = 'info') { const t = document.getElementById('toast'); t.textContent = msg; t.style.background = type === 'error' ? '#c0392b' : (type === 'success' ? '#27ae60' : '#0984e3'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+        function updateCounter() { const answeredCount = Object.keys(userAnswers).filter(k => userAnswers[k]).length; document.getElementById('counter').textContent = answeredCount; document.getElementById('finalize-btn').disabled = !(answeredCount > 0 && Object.keys(masterKey).length > 0); }
+
+        function uploadTxtBackup(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const lines = e.target.result.split('\n'); let parsedCount = 0; masterKey = {};
+                lines.forEach(line => {
+                    const match = line.match(/(\d+)\s*[\.\s\-\>]+\s*([A-E])/i);
+                    if (match) { masterKey[match[1].trim()] = match[2].trim().toUpperCase(); parsedCount++; }
+                });
+                if (parsedCount > 0) { renderKeyTable(); syncTextarea(); updateCounter(); showToast(`📂 ${parsedCount} cevap yüklendi.`, 'success'); }
+                else showToast('❌ Başarısız dosya!', 'error');
+                event.target.value = '';
+            }; reader.readAsText(file);
+        }
+
+        function renderKeyTable() {
+            const tbody = document.getElementById('table-body'); tbody.innerHTML = '';
+            const keys = Object.keys(masterKey).map(Number).filter(n => !isNaN(n));
+            if (keys.length === 0) { tbody.innerHTML = '<tr><td colspan="3" style="color:#999; font-style:italic;">Anahtar yüklenmedi</td></tr>'; return; }
+            const minKey = Math.min(...keys); const maxKey = Math.max(...keys);
+            for (let num = minKey; num <= maxKey; num++) {
+                const tr = document.createElement('tr'); tr.dataset.rowNum = num; const ans = masterKey[String(num)];
+                if (ans) { tr.innerHTML = `<td style="font-weight:600;">${num}</td><td><span class="cell-ans" contenteditable="true" data-num="${num}">${safeText(ans)}</span></td><td><button class="btn-shift" onclick="shiftDownFrom('${num}')">▼</button></td>`; }
+                else { tr.innerHTML = `<td style="font-weight:600; color:#e74c3c;">${num}</td><td><span class="cell-ans" contenteditable="true" data-num="${num}" style="background:#ff7675; color:white;">❓</span></td><td><button class="btn-shift" onclick="shiftDownFrom('${num}')">▼</button></td>`; }
+                tbody.appendChild(tr);
+            }
+            document.querySelectorAll('.cell-ans').forEach(cell => {
+                cell.addEventListener('blur', (e) => {
+                    const num = e.target.dataset.num; const val = e.target.textContent.trim().toUpperCase();
+                    if (/[A-E\?]/.test(val) && val.length === 1) { if (val === '?') delete masterKey[num]; else masterKey[num] = val; syncTextarea(); renderKeyTable(); }
+                    else { e.target.textContent = masterKey[num] || '?'; showToast('Sadece A-E girin!', 'error'); }
+                });
+                cell.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+            });
+        }
+
+        function syncTextarea() { document.getElementById('ans-input').value = Object.keys(masterKey).sort((a, b) => parseInt(a) - parseInt(b)).map(k => `${k}.${masterKey[k]}`).join("  "); }
+        function shiftDownFrom(startNum) { startNum = parseInt(startNum); const sortedNums = Object.keys(masterKey).map(Number).sort((a, b) => b - a); let newMasterKey = {}; Object.keys(masterKey).forEach(k => { if (parseInt(k) < startNum) newMasterKey[k] = masterKey[k]; }); sortedNums.forEach(num => { if (num >= startNum) newMasterKey[String(num + 1)] = masterKey[String(num)]; }); newMasterKey[String(startNum)] = "?"; masterKey = newMasterKey; renderKeyTable(); syncTextarea(); showToast(`${startNum}. sorudan sonrası kaydırıldı.`, 'info'); }
+
+        function loadKey() {
+            const raw = document.getElementById('ans-input').value.trim(); if (!raw) return showToast('Boş!', 'error');
+            try { masterKey = {}; const cleanMatches = raw.toUpperCase().match(/[A-E]/g); if (cleanMatches) { cleanMatches.forEach((c, i) => { masterKey[String(i + 1)] = c; }); } showToast(`✅ Tabloya Aktarıldı.`, 'success'); renderKeyTable(); updateCounter(); }
+            catch (e) { showToast('❌ Hata!', 'error'); }
+        }
+
+        function downloadTxtBackup() {
+            if (Object.keys(masterKey).length === 0) return showToast('İndirilecek cevap yok!', 'error');
+            let txtContent = `--- Kayıtlı Cevap Anahtarı ---\n\n`;
+            Object.keys(masterKey).sort((a, b) => parseInt(a) - parseInt(b)).forEach(k => { txtContent += `${k}. Soru -> ${masterKey[k]}\n`; });
+            const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "yedek_cevaplar.txt"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            showToast('💾 Cevap anahtarı indirildi.', 'success');
+        }
+
+        function clearAnswerKey() {
+            if (!confirm('Anahtar tamamen silinecek. Emin misiniz?')) return;
+            masterKey = {}; document.getElementById('ans-input').value = ''; lastVoiceQuestionNum = null; renderKeyTable(); updateCounter(); showToast('🗑️ Temizlendi.', 'info');
+        }
+
+        let recognition; let isRecording = false;
+        function toggleVoice() {
+            const btn = document.getElementById('voice-btn');
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return showToast('Desteklenmiyor.', 'error');
+            if (!recognition) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition; recognition = new SpeechRecognition(); recognition.lang = 'tr-TR'; recognition.continuous = true; recognition.interimResults = false;
+                recognition.onresult = (event) => { processVoiceTranscript(event.results[event.results.length - 1][0].transcript.toLowerCase()); };
+                recognition.onerror = () => { showToast('Mikrofon hatası', 'error'); };
+                recognition.onend = () => { if (isRecording) { try { recognition.start(); } catch (err) { } } };
+            }
+            if (isRecording) { isRecording = false; recognition.stop(); btn.innerHTML = '🎤 Sesli Dinleme (Başlat)'; btn.classList.remove('btn-danger'); btn.classList.add('btn-primary'); }
+            else { isRecording = true; try { recognition.start(); } catch (err) { } btn.innerHTML = '🔴 Dinleniyor (Kapat)'; btn.classList.remove('btn-primary'); btn.classList.add('btn-danger'); }
+        }
+
+        let lastVoiceQuestionNum = null;
+        function processVoiceTranscript(text) {
+            text = text.replace(/([0-9]+)/g, ' $1 ');
+            const map = { 'adana': 'A', 'ankara': 'A', 'a': 'A', 'bursa': 'B', 'bolu': 'B', 'b': 'B', 'be': 'B', 'ceyhan': 'C', 'c': 'C', 'ce': 'C', 'denizli': 'D', 'diyarbakır': 'D', 'd': 'D', 'de': 'D', 'edirne': 'E', 'erzurum': 'E', 'e': 'E' };
+            const words = text.replace(/[.,!?]/g, ' ').toLowerCase().split(/\s+/);
+            let addedCount = 0;
+            words.forEach(word => {
+                if (!isNaN(word) && word.trim() !== "") { lastVoiceQuestionNum = parseInt(word); }
+                else {
+                    let foundChar = null; for (let key in map) { if (word === key) { foundChar = map[key]; break; } }
+                    if (foundChar) {
+                        if (lastVoiceQuestionNum === null) { const keys = Object.keys(masterKey).map(Number).filter(n => !isNaN(n)); lastVoiceQuestionNum = (keys.length > 0 ? Math.max(...keys) : 0) + 1; }
+                        masterKey[String(lastVoiceQuestionNum)] = foundChar; lastVoiceQuestionNum++; addedCount++;
+                    }
+                }
+            });
+            if (addedCount > 0) {
+                renderKeyTable(); syncTextarea(); updateCounter();
+                const rowTarget = document.querySelector(`tr[data-row-num="${String(lastVoiceQuestionNum - 1)}"]`);
+                if (rowTarget) { rowTarget.style.backgroundColor = '#dff9fb'; setTimeout(() => { rowTarget.style.backgroundColor = 'transparent'; }, 800); }
+            }
+        }
+
+        let isAddMode = false; let isDeleteMode = false;
+        function toggleAddMode() { isAddMode = !isAddMode; isDeleteMode = false; updateEditModeUI(); }
+        function toggleDeleteMode() { isDeleteMode = !isDeleteMode; isAddMode = false; updateEditModeUI(); }
+        function updateEditModeUI() { const btnAdd = document.getElementById('btn-add-hitbox'); const btnDel = document.getElementById('btn-delete-hitbox'); const viewer = document.getElementById('pdf-render-area'); btnAdd.style.background = isAddMode ? '#e67e22' : 'var(--p)'; btnAdd.innerHTML = isAddMode ? '🛑 Çık' : '➕ Şık Ekle'; btnDel.style.background = isDeleteMode ? '#e67e22' : '#e74c3c'; btnDel.innerHTML = isDeleteMode ? '🛑 Çık' : '🗑️ Şık Sil'; viewer.style.cursor = (isAddMode || isDeleteMode) ? 'crosshair' : 'default'; }
+
+        function clearAll() {
+            if (!confirm('Tüm veriler silinecek!')) return;
+            userAnswers = {}; renderKeyTable(); updateCounter(); window.lastClickedQuestion = null; lastVoiceQuestionNum = null;
+            document.querySelectorAll('.label-tag').forEach(t => t.remove());
+            document.querySelectorAll('.hitbox').forEach(btn => {
+                btn.classList.remove('selected', 'wrong', 'correct-answer');
+                btn.style.background = ''; btn.style.borderColor = ''; btn.style.pointerEvents = 'auto'; btn.innerHTML = '';
+            });
+        }
+
+        async function renderPage(pageNum) {
+            const pageData = jsonData.find(p => (getVal(p, 'page') || p['page ']) == pageNum); if (!pageData) return;
+            const page = await pdfDoc.getPage(pageNum); const scale = 2.0; const vp = page.getViewport({ scale });
+            const ph = document.querySelector(`.placeholder[data-page="${pageNum}"]`); if (!ph) return;
+            const wrapper = document.createElement('div'); wrapper.className = 'page-box'; wrapper.style.width = vp.width + 'px'; wrapper.style.height = vp.height + 'px'; wrapper.dataset.page = pageNum;
+            const lbl = document.createElement('div'); lbl.className = 'page-number'; lbl.textContent = `S.${pageNum}`; wrapper.appendChild(lbl);
+            const canvas = document.createElement('canvas'); canvas.width = vp.width; canvas.height = vp.height; wrapper.appendChild(canvas);
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+            const choices = getVal(pageData, 'choices') || []; choices.forEach(choice => renderHitboxFromCoords(wrapper, choice, scale));
+            ph.replaceWith(wrapper); document.getElementById('current-page').textContent = pageNum;
+        }
+
+        function renderHitboxFromCoords(parent, choice, scale) {
+            const char = (getVal(choice, 'char') || '').trim(); if (!char) return; let rawQ = getVal(choice, 'parent_question'); const q = String(rawQ || '').trim().replace(/\s+/g, ''); if (!q || !/^\d+$/.test(q)) return;
+            const btn = document.createElement('div'); btn.className = 'hitbox'; btn.dataset.question = q; btn.dataset.choice = char;
+            const x = (parseFloat(getVal(choice, 'x')) || 0) * scale, y = (parseFloat(getVal(choice, 'y')) || 0) * scale; const boxSize = 28, offsetX = 5, offsetY = 5;
+            btn.style.cssText = `left: ${Math.max(0, x - offsetX)}px; top: ${Math.max(0, y - offsetY)}px; width: ${boxSize}px; height: ${boxSize}px; z-index: 100;`;
+            btn.onclick = (e) => handleHitboxClick(e, btn); if (userAnswers[q] === char) btn.classList.add('selected'); parent.appendChild(btn);
+        }
+
+        function handleHitboxClick(e, btn) {
+            e.stopPropagation(); const q = btn.dataset.question; window.lastClickedQuestion = q; document.getElementById('last-clicked-info').textContent = `Son Soru: ${q}`;
+            if (panelVisible) {
+                const rowTarget = document.querySelector(`tr[data-row-num="${q}"]`);
+                if (rowTarget) { rowTarget.style.backgroundColor = '#ffeaa7'; setTimeout(() => { rowTarget.style.backgroundColor = 'transparent'; }, 1500); }
+            }
+            if (isDeleteMode) {
+                const choice = prompt("1 - Sadece bu şıkkı sil\n2 - KOMPLE SİL ve sonrakileri geri kaydır\n\n(1 veya 2 yazın):");
+                if (!choice) return; const targetQ = parseInt(q);
+                if (choice === "2") {
+                    document.querySelectorAll(`.hitbox[data-question="${q}"]`).forEach(h => h.remove());
+                    jsonData.forEach(pageData => { pageData.choices = pageData.choices.filter(c => parseInt(c.parent_question) !== targetQ); });
+                    if (userAnswers[targetQ]) delete userAnswers[targetQ];
+                    document.querySelectorAll('.hitbox').forEach(h => { const hQ = parseInt(h.dataset.question); if (hQ > targetQ) { h.dataset.question = String(hQ - 1); } });
+                    jsonData.forEach(pageData => { pageData.choices.forEach(c => { if (parseInt(c.parent_question) > targetQ) { c.parent_question = String(parseInt(c.parent_question) - 1); } }); });
+                    let newUserAnswers = {}; for (let key in userAnswers) { const kQ = parseInt(key); if (kQ > targetQ) newUserAnswers[String(kQ - 1)] = userAnswers[key]; else newUserAnswers[key] = userAnswers[key]; }
+                    userAnswers = newUserAnswers; showToast(`✅ Kaydırıldı!`, "success");
+                } else if (choice === "1") {
+                    const pageNum = parseInt(btn.closest('.page-box').dataset.page); const pageData = jsonData.find(p => p.page == pageNum);
+                    if (pageData) { pageData.choices = pageData.choices.filter(c => !(c.parent_question == q && c.char == btn.dataset.choice)); }
+                    if (userAnswers[q] === btn.dataset.choice) { delete userAnswers[q]; } btn.remove(); showToast(`Şık silindi.`, "info");
+                }
+                updateCounter(); return;
+            }
+            if (isAddMode) return;
+            const c = btn.dataset.choice; const was = btn.classList.contains('selected');
+            document.querySelectorAll(`.hitbox[data-question="${q}"]`).forEach(h => h.classList.remove('selected'));
+            if (was) delete userAnswers[q]; else { btn.classList.add('selected'); userAnswers[q] = c; }
+            updateCounter();
+        }
+
+        document.getElementById('pdf-render-area').addEventListener('click', function (e) {
+            if (isAddMode) {
+                const pageBox = e.target.closest('.page-box'); if (!pageBox || e.target.closest('.hitbox')) return;
+                const rect = pageBox.getBoundingClientRect(); const x = (e.clientX - rect.left) / currentZoom; const y = (e.clientY - rect.top) / currentZoom;
+                const defaultNum = window.lastClickedQuestion ? (parseInt(window.lastClickedQuestion) + 1) : ""; const qNum = prompt("Soru Numarası:", defaultNum); if (!qNum) return;
+                const targetQ = parseInt(qNum); const existingBoxes = document.querySelectorAll(`.hitbox[data-question="${targetQ}"]`);
+                if (existingBoxes.length > 0) {
+                    const addChoice = prompt(`1 - Mevcut ${targetQ}. soruya ekle\n2 - Araya YENİ soru ekle (Sonrakileri ileri kaydır)`);
+                    if (addChoice === "2") {
+                        document.querySelectorAll('.hitbox').forEach(h => { const hQ = parseInt(h.dataset.question); if (hQ >= targetQ) { h.dataset.question = String(hQ + 1); } });
+                        jsonData.forEach(pageData => { pageData.choices.forEach(c => { if (parseInt(c.parent_question) >= targetQ) { c.parent_question = String(parseInt(c.parent_question) + 1); } }); });
+                        let newUserAnswers = {}; for (let key in userAnswers) { const kQ = parseInt(key); if (kQ >= targetQ) newUserAnswers[String(kQ + 1)] = userAnswers[key]; else newUserAnswers[key] = userAnswers[key]; }
+                        userAnswers = newUserAnswers; showToast(`✅ İleri kaydırıldı.`, "success"); renderKeyTable();
+                    } else if (addChoice !== "1") { return; }
+                }
+                const char = prompt(`Harf (A,B,C,D,E):`); if (!char) return; const charUpper = char.toUpperCase(); if (!['A', 'B', 'C', 'D', 'E'].includes(charUpper)) return;
+                const boxSize = 28; const scale = 2.0; const pageNum = parseInt(pageBox.dataset.page); const pageData = jsonData.find(p => p.page == pageNum);
+                if (pageData) { pageData.choices.push({ char: charUpper, parent_question: qNum, x: (x - (boxSize / 2)) / scale, y: (y - (boxSize / 2)) / scale, w: boxSize / scale, h: boxSize / scale }); }
+                const btn = document.createElement('div'); btn.className = 'hitbox'; btn.dataset.question = String(qNum).trim(); btn.dataset.choice = charUpper;
+                btn.style.cssText = `left: ${Math.max(0, x - (boxSize / 2))}px; top: ${Math.max(0, y - (boxSize / 2))}px; width: ${boxSize}px; height: ${boxSize}px; z-index: 100; display:flex; align-items:center; justify-content:center;`;
+                btn.onclick = (event) => handleHitboxClick(event, btn); pageBox.appendChild(btn); window.lastClickedQuestion = qNum; document.getElementById('last-clicked-info').textContent = `Son Soru: ${qNum}`;
+            }
+        });
+
+        document.getElementById('viewer').addEventListener('wheel', function (e) {
+            if (e.ctrlKey) {
+                e.preventDefault(); const renderArea = document.getElementById('pdf-render-area');
+                if (e.deltaY < 0) { currentZoom += 0.1; } else { currentZoom -= 0.1; } currentZoom = Math.max(0.5, Math.min(currentZoom, 3.0));
+                renderArea.style.transform = `scale(${currentZoom})`; renderArea.style.transformOrigin = 'top center';
+            }
+        }, { passive: false });
+
+        document.getElementById('viewer').addEventListener('scroll', () => {
+            const boxes = document.querySelectorAll('.page-box'); let visiblePage = null;
+            boxes.forEach(box => { const rect = box.getBoundingClientRect(); if (rect.top >= -100 && rect.top <= window.innerHeight / 2) visiblePage = box.dataset.page; });
+            if (visiblePage) document.getElementById('current-page').textContent = visiblePage;
+        });
+
+        function addLabel(targetElement, text, className) {
+            if (targetElement.querySelector('.label-tag')) return;
+            const tag = document.createElement('div'); tag.className = 'label-tag ' + className; tag.textContent = text; targetElement.appendChild(tag);
+        }
+
+        function finalize() {
+            if (!Object.keys(masterKey).length) return showToast('⚠️ Cevap anahtarı eksik', 'error');
+            if (countdownInterval) finishTimer(true);
+            let dogru = 0; let yanlis = 0;
+            const isaretlenenSorular = Object.keys(userAnswers).filter(q => userAnswers[q] && userAnswers[q].trim() !== '');
+            if (isaretlenenSorular.length === 0) return showToast('⚠️ Değerlendirilecek hiçbir soru işaretlemediniz!', 'error');
+            document.querySelectorAll('.hitbox').forEach(h => h.classList.remove('wrong', 'correct-answer'));
+            document.querySelectorAll('.label-tag').forEach(t => t.remove());
+            isaretlenenSorular.forEach(soruNo => {
+                const kullaniciCevap = userAnswers[soruNo].toUpperCase(); const dogruCevap = masterKey[soruNo];
+                if (!dogruCevap) return;
+                if (kullaniciCevap === dogruCevap.toUpperCase()) {
+                    dogru++; const box = document.querySelector(`.hitbox[data-question="${soruNo}"][data-choice="${kullaniciCevap}"]`);
+                    if (box) { box.classList.add('correct-answer'); addLabel(box, '✅', 'label-correct'); }
+                } else {
+                    yanlis++; const uBox = document.querySelector(`.hitbox[data-question="${soruNo}"][data-choice="${kullaniciCevap}"]`);
+                    if (uBox) { uBox.classList.add('wrong'); addLabel(uBox, '❌', 'label-wrong'); }
+                    const cBox = document.querySelector(`.hitbox[data-question="${soruNo}"][data-choice="${dogruCevap}"]`);
+                    if (cBox) { cBox.classList.add('correct-answer'); addLabel(cBox, 'Doğru: ' + dogruCevap, 'label-correct'); }
+                }
+            });
+            const net = dogru - (yanlis / 4); const st = document.getElementById('stats-card');
+            if (!panelVisible) panelToggle.click();
+            st.style.display = 'block';
+            st.innerHTML = `<h3>📊 Değerlendirme Sonucu</h3>
+                <p style="font-size:12px; margin:0; opacity:0.8;">(Yalnızca işaretlediğin ${isaretlenenSorular.length} soru hesaplandı)</p>
+                <div style="display:flex;justify-content:space-around;margin:15px 0;">
+                    <div><div style="font-size:24px;color:#2ecc71;">${dogru}</div><small>Doğru</small></div>
+                    <div><div style="font-size:24px;color:#e74c3c;">${yanlis}</div><small>Yanlış</small></div>
+                </div>
+                <div style="font-size:1.8em;font-weight:bold;color:#f1c40f;">NET: ${net.toFixed(2)}</div>
+                <button class="btn btn-purple" style="margin-top: 12px;" onclick="resolveMistakes()">🔄 Odak Modu (Yanlışları Çöz)</button>
+                <button class="btn btn-success" style="margin-top: 5px;" onclick="exitAnalysisMode()">👁️ Analiz Modunu Kapat (Devam Et)</button>`;
+            st.scrollIntoView({ behavior: 'smooth' }); saveSessionToDisk(false);
+        }
+
+        function resolveMistakes() {
+            const correctQs = new Set();
+            Object.keys(userAnswers).forEach(q => {
+                if (masterKey[q] && userAnswers[q].toUpperCase() === masterKey[q].toUpperCase()) correctQs.add(q);
+                else delete userAnswers[q];
+            });
+            document.querySelectorAll('.hitbox').forEach(btn => {
+                const q = btn.dataset.question; const lbl = btn.querySelector('.label-tag'); if (lbl) lbl.remove();
+                if (correctQs.has(q)) {
+                    if (btn.classList.contains('selected')) { btn.style.pointerEvents = 'none'; btn.style.background = 'rgba(39, 174, 96, 0.8)'; btn.style.borderColor = '#1e8449'; btn.innerHTML = '✅'; btn.style.fontSize = '14px'; }
+                    else { btn.style.pointerEvents = 'none'; }
+                } else {
+                    btn.classList.remove('wrong', 'correct-answer', 'selected'); btn.style.pointerEvents = 'auto'; btn.style.background = ''; btn.style.borderColor = ''; btn.innerHTML = '';
+                }
+            });
+            updateCounter(); document.getElementById('stats-card').style.display = 'none'; showToast('🔄 Odak Modu: Sadece yapamadığın sorular sıfırlandı!', 'info');
+        }
+
+        function exitAnalysisMode() {
+            document.querySelectorAll('.hitbox').forEach(btn => {
+                const q = btn.dataset.question; btn.classList.remove('wrong', 'correct-answer'); btn.style.pointerEvents = 'auto'; btn.style.background = ''; btn.style.borderColor = ''; btn.innerHTML = '';
+                if (userAnswers[q] === btn.dataset.choice) btn.classList.add('selected'); else btn.classList.remove('selected');
+            });
+            document.getElementById('stats-card').style.display = 'none'; updateCounter(); showToast('👁️ Analiz modundan çıkıldı.', 'info');
+        }
+    </script>
+</body>
+
+</html>
