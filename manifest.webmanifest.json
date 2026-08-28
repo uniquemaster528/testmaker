@@ -1,0 +1,11 @@
+{
+  "name": "Dijital Optik — Akıllı Test Çözücü",
+  "short_name": "DijitalOptik",
+  "start_url": "./tablet.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121417",
+  "theme_color": "#1c2026",
+  "lang": "tr",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

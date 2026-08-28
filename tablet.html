@@ -4,6 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1c2026">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>Dijital Optik — Tablet</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -704,6 +707,9 @@ Yalnızca geçerli bir JSON nesnesi döndür: {"1":"E","2":"B","28":"C"}`;
       }
 
     refreshLib();
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => { }); }
+      window.addEventListener('offline', () => flash('🔌 Çevrimdışı: kitaplar açık, AI kapalı'));
+      window.addEventListener('online', () => flash('🌐 Bağlantı geri geldi'));
   </script>
 </body>
 
