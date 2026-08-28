@@ -237,8 +237,8 @@ async function go(p){
     const q=c.parent_question;
     b.className='hitbox'+(c.estimated?' estimated':'');
     if(userAnswers[q]===c.char)b.classList.add('selected');
-    const w=Math.max(34,(c.w+6)*curScale),h=Math.max(34,(c.h+6)*curScale);
-    b.style.left=(c.x*curScale-4)+'px';b.style.top=(c.y*curScale-4)+'px';
+    const w = Math.max(24, (c.w + 2) * curScale), h = Math.max(24, (c.h + 2) * curScale);
+    b.style.left = (c.x * curScale - 2) + 'px'; b.style.top = (c.y * curScale - 2) + 'px';
     b.style.width=w+'px';b.style.height=h+'px';
     b.textContent = c.char;
     b.dataset.q = q; b.dataset.ch = c.char;
@@ -249,15 +249,18 @@ async function go(p){
 }
 
 /* --- uzun bas: eksik şık ekle (emniyet supabı) --- */
-let lpTimer=null,lpPos=null;
-overlay.addEventListener('pointerdown',e=>{
-  lpPos=[e.offsetX,e.offsetY];
-  lpTimer=setTimeout(()=>{longPress(lpPos);lpTimer=null;},600);
-});
-['pointerup','pointermove'].forEach(ev=>overlay.addEventListener(ev,e=>{
-  if(lpTimer&&ev==='pointermove'&&lpPos&&(Math.abs(e.offsetX-lpPos[0])>10||Math.abs(e.offsetY-lpPos[1])>10)){clearTimeout(lpTimer);lpTimer=null;}
-  if(ev==='pointerup'&&lpTimer){clearTimeout(lpTimer);lpTimer=null;}
-}));
+  let lpTimer = null, lpPos = null;
+  function cancelLP() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
+  overlay.addEventListener('pointerdown', e => {
+    lpPos = [e.clientX, e.clientY];
+    cancelLP();
+    lpTimer = setTimeout(() => { lpTimer = null; longPress(lpPos); }, 900);
+  });
+  overlay.addEventListener('pointermove', e => {
+    if (lpTimer && lpPos && (Math.abs(e.clientX - lpPos[0]) > 12 || Math.abs(e.clientY - lpPos[1]) > 12)) cancelLP();
+  }, { passive: true });
+  overlay.addEventListener('pointerup', cancelLP);
+  overlay.addEventListener('pointercancel', cancelLP);
 function longPress(pos){
   const q=prompt('Soru numarası:'); if(!q)return;
   const ch=prompt('Harf (A-E):'); if(!ch)return;
