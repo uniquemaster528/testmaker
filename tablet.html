@@ -201,9 +201,10 @@
       <option value="">— Kitaplar —</option>
     </select>
     <button onclick="delBook()">🗑</button>
-    <span id="timer">00:00:00</span>
-    <button id="pauseBtn" onclick="togglePause()">⏸</button>
-    <button onclick="timeDrawer()">⏱️</button>
+    <span id="timer" onclick="timeDrawer()" style="cursor:pointer">00:00:00</span>
+    <button onclick="play()">▶</button>
+    <button onclick="pause()">⏸</button>
+    <button onclick="manualSave()">💾</button>
     <span id="bookName" style="flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis"></span>
     <button onclick="aiDrawer()">🤖</button>
     <button onclick="settingsDrawer()">⚙️</button>
@@ -390,9 +391,15 @@
         pdfDoc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
         jsonData = await parseBook(pdfDoc);
         book = f.name.replace(/\.pdf$/i, '');
-        masterKey = {}; userAnswers = {}; elapsed = 0; duration = 0; autoFinish = false; timeUpDone = false;
-        refreshLib(); startTicker(); updateTimerText();
-        flash(''); go(1); saveSession();
+            const rec = await idbGet(book).catch(() => null);
+        if (rec) {
+          userAnswers = rec.userAnswers || {}; masterKey = rec.masterKey || {};
+          elapsed = rec.elapsed || 0; duration = rec.duration || 0; autoFinish = !!rec.autoFinish;
+        }
+        else { masterKey = {}; userAnswers = {}; elapsed = 0; duration = 0; autoFinish = false; }
+        timeUpDone = false;
+        refreshLib(); initTicker(); updateTimerText();
+        flash(''); go(rec ? (rec.lastPage || 1) : 1); saveSession();
       } catch (err) { flash('❌ ' + err.message, 10000); }
     };
 
@@ -481,7 +488,7 @@
       saveSession(); closeModal();
     }
     function finish() {
-      running = false; $('pauseBtn').textContent = '▶';
+        running = false;
       const allQ = new Set(); jsonData.forEach(p => p.choices.forEach(c => allQ.add(c.parent_question)));
       let d = 0, y = 0, b = 0; const wrongs = [];
       for (const q of [...allQ].sort((a, b) => a - b)) {
@@ -633,7 +640,7 @@ Yalnızca geçerli bir JSON nesnesi döndür: {"1":"E","2":"B","28":"C"}`;
         masterKey = rec.masterKey || {}; elapsed = rec.elapsed || 0; duration = rec.duration || 0;
         autoFinish = !!rec.autoFinish; timeUpDone = false;
         pdfDoc = await pdfjsLib.getDocument({ data: pdfBlob.slice(0) }).promise;
-        $('bookName').textContent = book; refreshLib(); startTicker(); updateTimerText();
+          $('bookName').textContent = book; refreshLib(); initTicker(); updateTimerText();
         go(rec.lastPage || 1);
       } catch (err) { flash('❌ ' + err.message, 10000); }
     }
@@ -659,16 +666,18 @@ Yalnızca geçerli bir JSON nesnesi döndür: {"1":"E","2":"B","28":"C"}`;
       $('timer').textContent = duration > 0 ? fmt(duration - elapsed) : fmt(elapsed);
       $('timer').style.color = (duration > 0 && duration - elapsed < 60) ? '#ff7b7b' : '';
     }
-    function startTicker() {
-      if (tickId) clearInterval(tickId); running = true; $('pauseBtn').textContent = '⏸';
-      tickId = setInterval(() => {
-        if (!running) return; elapsed++;
-        updateTimerText();
-        if (duration > 0 && duration - elapsed <= 0 && !timeUpDone) { timeUpDone = true; timeUp(); }
-        if (elapsed % 10 === 0) saveSession();
-      }, 1000);
-    }
-    function togglePause() { running = !running; $('pauseBtn').textContent = running ? '⏸' : '▶'; saveSession(); }
+  function initTicker() {
+    if (tickId) clearInterval(tickId); running = false;
+    tickId = setInterval(() => {
+      if (!running) return; elapsed++;
+      updateTimerText();
+      if (duration > 0 && duration - elapsed <= 0 && !timeUpDone) { timeUpDone = true; timeUp(); }
+      if (elapsed % 10 === 0) saveSession();
+    }, 1000);
+  }
+  function play() { if (duration > 0 && elapsed >= duration) elapsed = 0; running = true; updateTimerText(); saveSession(); }
+  function pause() { running = false; saveSession(); }
+  function manualSave() { saveSession(); flash('💾 İlerleme kaydedildi'); }
     function timeUp() {
       if (autoFinish) { finish(); }
       else {
@@ -690,9 +699,9 @@ Yalnızca geçerli bir JSON nesnesi döndür: {"1":"E","2":"B","28":"C"}`;
   <button onclick="closeModal()" style="background:#444">Kapat</button></div>`;
     }
     function applyTime() {
-      duration = parseDur($('durTxt').value); autoFinish = $('afChk').checked;
-      timeUpDone = false; closeModal(); updateTimerText(); saveSession();
-    }
+        duration = parseDur($('durTxt').value); autoFinish = $('afChk').checked;
+        elapsed = 0; running = false; timeUpDone = false; closeModal(); updateTimerText(); saveSession();
+      }
 
     refreshLib();
   </script>
