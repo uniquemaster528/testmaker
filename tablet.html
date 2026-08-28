@@ -42,7 +42,8 @@
   <button onclick="delBook()">🗑</button>
   <span id="timer">00:00</span>
   <span id="bookName" style="flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis"></span>
-  <button onclick="keyDrawer()">🔑 Anahtar</button>
+  <button onclick="keyDrawer()">🔑 Anahtar</button><button onclick="aiDrawer()">🤖</button>
+  <button onclick="settingsDrawer()">⚙️</button>
   <button onclick="finish()">🏁 Bitir</button><button onclick="toggleFS()">⛶</button>
 </header>
 <div id="main"><div id="wrap"><canvas id="cv"></canvas><div id="overlay"></div></div></div>
@@ -345,6 +346,94 @@ function delBook(){ if(!book)return; const all=allBooks(); delete all[book];
 function startTimer(){ if(tick)clearInterval(tick);
   tick=setInterval(()=>{elapsed++;const m=String(Math.floor(elapsed/60)).padStart(2,'0'),s=String(elapsed%60).padStart(2,'0');
   $('timer').textContent=m+':'+s; if(elapsed%15===0)saveSession();},1000); }
+  /* ================= FAZ 2: GEMINI REST + KASA ================= */
+    const GKEY_LS = 'dijitaloptik_gemini_key';
+    function flash(msg, ms = 2500) {
+      const b = $('badge'); b.textContent = msg; b.style.display = 'block';
+      clearTimeout(b._t); b._t = setTimeout(() => { if (b.textContent === msg) b.style.display = 'none'; }, ms);
+    }
+
+    function settingsDrawer() {
+      $('modal').style.display = 'flex';
+      $('modalCard').innerHTML = `<h2>⚙️ Gemini API Anahtarı</h2>
+  <p style="color:#9ab">Anahtar yalnızca bu cihazda saklanır; repo'ya/sunucuya yazılmaz.</p>
+  <input id="gkey" type="password" style="width:100%;padding:10px;border-radius:10px;border:1px solid #333;background:#121417;color:#eee"
+    value="${localStorage.getItem(GKEY_LS) || ''}" placeholder="AIza...">
+  <div class="row"><button onclick="localStorage.setItem(GKEY_LS,$('gkey').value.trim());closeModal();flash('✅ Anahtar kaydedildi')">💾 Kaydet</button>
+  <button onclick="closeModal()" style="background:#444">Kapat</button></div>`;
+    }
+
+    const AI_PROMPT = `Bu görsel bir sınav kitabı cevap anahtarı sayfasıdır.
+Cevaplar IZGARA/TABLO (numaralar yan yana, harfler hemen altında), liste ("1.A 2.B") veya açıklamalı ("Cevap A") biçiminde olabilir.
+Her numarayı doğru harfle eşleştir. Sayfada birden fazla blok (DENEME 1, DENEME 2...) varsa blokları ZİNCİRLE: sonraki bloğun ilk numarası = önceki bloğun son numarası + 1.
+Yalnızca geçerli bir JSON nesnesi döndür: {"1":"E","2":"B","28":"C"}`;
+    const AI_MODELLER = ['gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-flash-latest'];
+
+    async function geminiCall(key, model, b64) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: AI_PROMPT }, { inline_data: { mime_type: 'image/png', data: b64 } }] }] })
+      });
+      if (!res.ok) throw new Error(model + ': ' + res.status);
+      const j = await res.json();
+      return (j.candidates && j.candidates[0].content.parts[0].text) || '';
+    }
+    async function pageBase64(p) {
+      const page = await pdfDoc.getPage(p);
+      const vp = page.getViewport({ scale: 120 / 72 });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      return c.toDataURL('image/png').split(',')[1];
+    }
+    function parseRange(t) {
+      const out = [];
+      t.split(',').forEach(part => {
+        part = part.trim(); if (!part) return;
+        if (part.includes('-')) { const [a, b] = part.split('-').map(Number); for (let p = a; p <= b; p++)out.push(p); }
+        else out.push(+part);
+      });
+      return out.filter(p => p >= 1 && p <= pdfDoc.numPages);
+    }
+    function aiDrawer() {
+      if (!pdfDoc) { flash('Önce PDF aç'); return; }
+      if (!localStorage.getItem(GKEY_LS)) { settingsDrawer(); return; }
+      $('modal').style.display = 'flex';
+      $('modalCard').innerHTML = `<h2>🤖 AI ile Cevap Anahtarı</h2>
+  <p style="color:#9ab">Sayfa aralığı: <b>5</b> • <b>5,6,7</b> • <b>104-106</b></p>
+  <input id="rangeTxt" style="width:100%;padding:10px;border-radius:10px;border:1px solid #333;background:#121417;color:#eee" placeholder="104-106">
+  <div id="aiStatus" style="margin-top:8px;color:#7ee2b8"></div>
+  <div class="row"><button onclick="readKeyPages()">🚀 Oku</button><button onclick="closeModal()" style="background:#444">Kapat</button></div>`;
+    }
+    async function readKeyPages() {
+      const pages = parseRange($('rangeTxt').value);
+      if (!pages.length) { flash('Geçerli sayfa gir'); return; }
+      const key = localStorage.getItem(GKEY_LS), st = $('aiStatus'), collected = {};
+      for (const p of pages) {
+        st.textContent = `Sayfa ${p} okunuyor…`;
+        const b64 = await pageBase64(p);
+        let raw = null;
+        for (const m of AI_MODELLER) { try { raw = await geminiCall(key, m, b64); break; } catch (e) { raw = null; } }
+        if (!raw) { st.textContent = `Sayfa ${p}: hata (kota/ağ?)`; continue; }
+        const match = raw.match(/\{[\s\S]*\}/); if (!match) continue;
+        let parsed; try { parsed = JSON.parse(match[0]); } catch (e) { continue; }
+        const clean = {};
+        for (const [k, v] of Object.entries(parsed)) {
+          if (typeof v !== 'string') continue;
+          const letters = [...v.toUpperCase()].filter(ch => 'ABCDE'.includes(ch));
+          const num = (String(k).match(/\d+/) || [])[0];
+          if (letters.length && num) clean[+num] = letters[letters.length - 1];
+        }
+        const have = Object.keys(collected).map(Number);
+        const mins = Math.min(...Object.keys(clean).map(Number));
+        if (have.length && mins <= Math.max(...have)) {
+          const off = Math.max(...have);
+          for (const [k, v] of Object.entries(clean)) collected[off + +k] = v;
+        } else Object.assign(collected, clean);
+      }
+      const n = Object.keys(collected).length;
+      if (n) { Object.assign(masterKey, collected); saveSession(); }
+      closeModal(); flash(`🤖 ${n} cevap yüklendi`);
+    }
 refreshLib();
 </script>
 </body>
