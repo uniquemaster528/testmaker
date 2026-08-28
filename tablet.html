@@ -43,7 +43,7 @@
   <span id="timer">00:00</span>
   <span id="bookName" style="flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis"></span>
   <button onclick="keyDrawer()">🔑 Anahtar</button>
-  <button onclick="finish()">🏁 Bitir</button>
+  <button onclick="finish()">🏁 Bitir</button><button onclick="toggleFS()">⛶</button>
 </header>
 <div id="main"><div id="wrap"><canvas id="cv"></canvas><div id="overlay"></div></div></div>
 <div id="pager">
@@ -222,7 +222,7 @@ async function go(p){
   curPage=p;
   const page=await pdfDoc.getPage(p);
   const base=page.getViewport({scale:1});
-  curScale=Math.min($('main').clientWidth-12,860)/base.width;
+  curScale = ($('main').clientWidth - 8) / base.width;
   const vp=page.getViewport({scale:curScale});
   cv.width=vp.width;cv.height=vp.height;
   cv.style.width=vp.width+'px';cv.style.height=vp.height+'px';
@@ -240,8 +240,9 @@ async function go(p){
     const w=Math.max(34,(c.w+6)*curScale),h=Math.max(34,(c.h+6)*curScale);
     b.style.left=(c.x*curScale-4)+'px';b.style.top=(c.y*curScale-4)+'px';
     b.style.width=w+'px';b.style.height=h+'px';
-    b.textContent=c.char;
-    b.onclick=()=>{ if(userAnswers[q]===c.char)delete userAnswers[q]; else userAnswers[q]=c.char; saveSession(); go(p); };
+    b.textContent = c.char;
+    b.dataset.q = q; b.dataset.ch = c.char;
+    b.onclick = () => { if (userAnswers[q] === c.char) delete userAnswers[q]; else userAnswers[q] = c.char; saveSession(); refreshSelection(); };
     overlay.appendChild(b);
   }
   $('pageLabel').textContent=p+' / '+pdfDoc.numPages;
@@ -263,6 +264,26 @@ function longPress(pos){
   jsonData[curPage-1].choices.push({char:ch.toUpperCase(),x:pos[0]/curScale,y:pos[1]/curScale,w:12,h:12,parent_question:+q,estimated:true,manual:true});
   saveSession();go(curPage);
 }
+  function refreshSelection() {
+    for (const b of overlay.children) {
+      b.classList.toggle('selected', userAnswers[+b.dataset.q] === b.dataset.ch);
+    }
+  }
+  function toggleFS() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+  document.addEventListener('fullscreenchange', () => { if (pdfDoc) go(curPage); });
+  window.addEventListener('resize', () => { if (pdfDoc) go(curPage); });
+
+  /* ← → yana kaydırarak sayfa değiştir */
+  let tX = null, tY = null;
+  $('main').addEventListener('touchstart', e => { if (e.touches.length === 1) { tX = e.touches[0].clientX; tY = e.touches[0].clientY; } }, { passive: true });
+  $('main').addEventListener('touchend', e => {
+    if (tX === null) return;
+    const dx = e.changedTouches[0].clientX - tX, dy = e.changedTouches[0].clientY - tY; tX = null;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { dx < 0 ? go(curPage + 1) : go(curPage - 1); }
+  }, { passive: true });
 
 /* --- anahtar + değerlendirme --- */
 function keyDrawer(){
