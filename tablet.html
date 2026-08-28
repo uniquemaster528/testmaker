@@ -38,13 +38,19 @@
 <header>
   <button onclick="fileInput.click()">📄 PDF Seç</button>
   <input type="file" id="fileInput" accept="application/pdf" hidden>
-  <select id="lib" onchange="loadBook(this.value)"><option value="">— Kitaplar —</option></select>
+  <select id="lib" onchange="loadBook(this.value)">
+    <option value="">— Kitaplar —</option>
+  </select>
   <button onclick="delBook()">🗑</button>
-  <span id="timer">00:00</span>
+  <span id="timer">00:00:00</span>
+  <button id="pauseBtn" onclick="togglePause()">⏸</button>
+  <button onclick="timeDrawer()">⏱️</button>
   <span id="bookName" style="flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis"></span>
-  <button onclick="keyDrawer()">🔑 Anahtar</button><button onclick="aiDrawer()">🤖</button>
+  <button onclick="aiDrawer()">🤖</button>
   <button onclick="settingsDrawer()">⚙️</button>
-  <button onclick="finish()">🏁 Bitir</button><button onclick="toggleFS()">⛶</button>
+  <button onclick="keyDrawer()">🔑 Anahtar</button>
+  <button onclick="finish()">🏁 Bitir</button>
+  <button onclick="toggleFS()">⛶</button>
 </header>
 <div id="main"><div id="wrap"><canvas id="cv"></canvas><div id="overlay"></div></div></div>
 <div id="pager">
@@ -205,18 +211,17 @@ async function parseBook(pdf){
   return data;
 }
 
-$('fileInput').onchange=async e=>{
-  const f=e.target.files[0]; if(!f)return;
-  $('badge').style.display='block';$('badge').textContent='İşleniyor…';
-  const buf=await f.arrayBuffer();
-  pdfDoc=await pdfjsLib.getDocument({data:buf}).promise;
-  jsonData=await parseBook(pdfDoc);
-  book=f.name.replace(/\.pdf$/i,'');
-  masterKey={};userAnswers={};elapsed=0;
-  saveSession();refreshLib();startTimer();
-  $('badge').style.display='none';
-  go(1);
-};
+  $('fileInput').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    flash('İşleniyor…', 120000);
+    const buf = await f.arrayBuffer(); pdfBlob = buf;
+    pdfDoc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+    jsonData = await parseBook(pdfDoc);
+    book = f.name.replace(/\.pdf$/i, '');
+    masterKey = {}; userAnswers = {}; elapsed = 0; duration = 0; autoFinish = false; timeUpDone = false;
+    refreshLib(); startTicker(); updateTimerText();
+    $('badge').style.display = 'none'; go(1); saveSession();
+  };
 
 async function go(p){
   if(!pdfDoc||p<1||p>pdfDoc.numPages)return;
@@ -325,33 +330,113 @@ function jumpQ(q){
 }
 function closeModal(){$('modal').style.display='none';}
 
-/* --- kalıcılık + kütüphane + süre --- */
-const LS='dijitaloptik_tablet';
-function allBooks(){try{return JSON.parse(localStorage.getItem(LS))||{};}catch(e){return{};}}
-function saveSession(){ if(!book)return; const all=allBooks();
-  all[book]={jsonData,userAnswers,masterKey,elapsed};
-  localStorage.setItem(LS,JSON.stringify(all)); }
-function refreshLib(){ const all=allBooks();
-  $('lib').innerHTML='<option value="">— Kitaplar —</option>'+Object.keys(all).map(k=>`<option ${k===book?'selected':''}>${k}</option>`).join(''); }
-async function loadBook(name){ if(!name)return;
-  const b=allBooks()[name]; if(!b)return;
-  book=name;jsonData=b.jsonData||[];userAnswers=b.userAnswers||{};masterKey=b.masterKey||{};elapsed=b.elapsed||0;
-  pdfDoc=null; $('bookName').textContent=book;
-  // PDF'i yeniden seçmen gerekir (canvas için) ama koordinatlar hazır:
-  refreshLib();startTimer();
-  $('badge').style.display='block';$('badge').textContent='Bu kitap için PDF\'i yeniden seç (📄)';
-}
-function delBook(){ if(!book)return; const all=allBooks(); delete all[book];
-  localStorage.setItem(LS,JSON.stringify(all)); book='';refreshLib(); }
-function startTimer(){ if(tick)clearInterval(tick);
-  tick=setInterval(()=>{elapsed++;const m=String(Math.floor(elapsed/60)).padStart(2,'0'),s=String(elapsed%60).padStart(2,'0');
-  $('timer').textContent=m+':'+s; if(elapsed%15===0)saveSession();},1000); }
-  /* ================= FAZ 2: GEMINI REST + KASA ================= */
-    const GKEY_LS = 'dijitaloptik_gemini_key';
-    function flash(msg, ms = 2500) {
-      const b = $('badge'); b.textContent = msg; b.style.display = 'block';
-      clearTimeout(b._t); b._t = setTimeout(() => { if (b.textContent === msg) b.style.display = 'none'; }, ms);
+  /* ================= KALICILIK: IndexedDB + KÜTÜPHANE ================= */
+  let pdfBlob = null;
+  function openDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('dijitaloptik', 1);
+      r.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains('books')) d.createObjectStore('books', { keyPath: 'name' });
+      };
+      r.onsuccess = e => res(e.target.result); r.onerror = e => rej(e);
+    });
+  }
+  function idbReq(mode, fn) {
+    return openDB().then(d => new Promise((res, rej) => {
+      const q = fn(d.transaction('books', mode).objectStore('books'));
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    }));
+  }
+  const idbGet = n => idbReq('readonly', s => s.get(n));
+  const idbAll = () => idbReq('readonly', s => s.getAll());
+  const idbPut = v => idbReq('readwrite', s => s.put(v));
+  const idbDel = n => idbReq('readwrite', s => s.delete(n));
+
+  let saveT = null;
+  function saveSession() {
+    if (!book) return; clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      idbPut({
+        name: book, blob: pdfBlob, jsonData, userAnswers, masterKey,
+        elapsed, duration, autoFinish, lastPage: curPage
+      });
+    }, 800);
+  }
+
+  async function refreshLib() {
+    const all = await idbAll();
+    $('lib').innerHTML = '<option value="">— Kitaplar —</option>' +
+      all.map(b => `<option ${b.name === book ? 'selected' : ''}>${b.name}</option>`).join('');
+  }
+
+  async function loadBook(name) {
+    if (!name) return;
+    const rec = await idbGet(name); if (!rec) return;
+    book = name; pdfBlob = rec.blob; jsonData = rec.jsonData || []; userAnswers = rec.userAnswers || {};
+    masterKey = rec.masterKey || {}; elapsed = rec.elapsed || 0; duration = rec.duration || 0;
+    autoFinish = !!rec.autoFinish; timeUpDone = false;
+    pdfDoc = await pdfjsLib.getDocument({ data: pdfBlob.slice(0) }).promise;
+    $('bookName').textContent = book; refreshLib(); startTicker(); updateTimerText();
+    go(rec.lastPage || 1);
+  }
+
+  async function delBook() {
+    if (!book) return; await idbDel(book);
+    book = ''; pdfDoc = null; jsonData = []; refreshLib(); flash('🗑 Kitap silindi');
+  }
+
+  /* ================= SÜRE: geri sayım + duraklat + oto-bitir ================= */
+  let duration = 0, autoFinish = false, running = true, tickId = null, timeUpDone = false;
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s));
+    return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':');
+  }
+  function parseDur(t) {
+    const p = t.trim().split(':').map(Number);
+    if (p.some(isNaN)) return 0;
+    if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
+    if (p.length === 2) return p[0] * 60 + p[1];
+    return p.length === 1 ? p[0] : 0;
+  }
+  function updateTimerText() {
+    $('timer').textContent = duration > 0 ? fmt(duration - elapsed) : fmt(elapsed);
+    $('timer').style.color = (duration > 0 && duration - elapsed < 60) ? '#ff7b7b' : '';
+  }
+  function startTicker() {
+    if (tickId) clearInterval(tickId); running = true; $('pauseBtn').textContent = '⏸';
+    tickId = setInterval(() => {
+      if (!running) return; elapsed++;
+      updateTimerText();
+      if (duration > 0 && duration - elapsed <= 0 && !timeUpDone) { timeUpDone = true; timeUp(); }
+      if (elapsed % 10 === 0) saveSession();
+    }, 1000);
+  }
+  function togglePause() { running = !running; $('pauseBtn').textContent = running ? '⏸' : '▶'; saveSession(); }
+  function timeUp() {
+    if (autoFinish) { finish(); }
+    else {
+      $('modal').style.display = 'flex';
+      $('modalCard').innerHTML = `<h2>⏳ Süre doldu!</h2>
+    <div class="row"><button onclick="closeModal();finish()">🏁 Bitir ve sonucu göster</button>
+    <button onclick="closeModal()" style="background:#444">Devam et</button></div>`;
     }
+  }
+  function timeDrawer() {
+    $('modal').style.display = 'flex';
+    $('modalCard').innerHTML = `<h2>⏱️ Süre Ayarı</h2>
+  <p style="color:#9ab">Saat:Dakika:Saniye — boş/0 bırakırsan sayaç yukarı sayar.</p>
+  <input id="durTxt" style="width:100%;padding:10px;border-radius:10px;border:1px solid #333;background:#121417;color:#eee"
+    value="${duration > 0 ? fmt(duration) : ''}" placeholder="00:25:00">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px">
+  <input type="checkbox" id="afChk" ${autoFinish ? 'checked' : ''}> Süre dolunca otomatik bitir</label>
+  <div class="row"><button onclick="applyTime()">✅ Uygula</button>
+  <button onclick="closeModal()" style="background:#444">Kapat</button></div>`;
+  }
+  function applyTime() {
+    duration = parseDur($('durTxt').value); autoFinish = $('afChk').checked;
+    timeUpDone = false; closeModal(); updateTimerText(); saveSession();
+  }
 
     function settingsDrawer() {
       $('modal').style.display = 'flex';
