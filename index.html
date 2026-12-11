@@ -513,7 +513,7 @@
 
         @keyframes spin {
             to {
-                transform: rotate(360deg);
+                transform: rotate(360deg)
             }
         }
 
@@ -552,41 +552,37 @@
 <body>
     <div id="floating-timer">
         <span id="floating-time-display">00:00:00</span>
-        <button id="btn-pause-resume" class="btn btn-orange" style="padding: 6px 12px; width:auto; margin:0;"
+        <button id="btn-pause-resume" class="btn btn-orange" style="padding:6px 12px;width:auto;margin:0;"
             onclick="togglePauseResume()">⏸️ Duraklat</button>
-        <button id="btn-finish-timer" class="btn btn-danger" style="padding: 6px 12px; width:auto; margin:0;"
+        <button id="btn-finish-timer" class="btn btn-danger" style="padding:6px 12px;width:auto;margin:0;"
             onclick="finishTimer(false)">🛑 Bitir</button>
     </div>
-
     <button id="home-btn" onclick="returnToHome()">🏠 Ana Sayfaya Dön</button>
     <button id="panel-toggle" title="Paneli Göster/Gizle">☰</button>
-
     <div id="viewer">
         <div id="upload-zone">
-            <h2 style="margin-top:0; color:var(--d);">📚 Akıllı Test Kütüphanem</h2>
+            <h2 style="margin-top:0;color:var(--d);">📚 Akıllı Test Kütüphanem</h2>
             <button class="upload-btn" onclick="triggerPythonPdfSelect()">➕ Kütüphaneye Yeni Kitap/PDF Ekle</button>
             <div class="lib-title">Kayıtlı Kitaplarım</div>
             <div id="library-container" class="lib-list">
-                <div style="color:#999; font-style:italic; text-align:center; padding:20px;">Kütüphane taranıyor...
-                </div>
+                <div style="color:#999;font-style:italic;text-align:center;padding:20px;">Kütüphane taranıyor...</div>
             </div>
         </div>
         <div id="pdf-render-area"></div>
     </div>
-
     <div id="panel">
         <div class="card" id="timer-setup-card">
             <h3>⏳ Sınav Süresi (Kurulum)</h3>
             <div id="timer-setup" class="timer-inputs">
                 <input type="number" id="timer-duration" min="1" max="300" value="45" placeholder="Dk">
-                <span style="font-size:12px; font-weight:600;">Dakika</span>
-                <button class="btn btn-success" style="padding: 6px 12px; width:auto;" onclick="startCountdown()">🚀
+                <span style="font-size:12px;font-weight:600;">Dakika</span>
+                <button class="btn btn-success" style="padding:6px 12px;width:auto;" onclick="startCountdown()">🚀
                     Başlat</button>
             </div>
         </div>
         <div class="card">
             <h3>🛠️ Optik Kutu Düzenleme (Tanrı Modu)</h3>
-            <div style="display: flex; gap: 8px;">
+            <div style="display:flex;gap:8px;">
                 <button id="btn-add-hitbox" class="btn btn-primary" onclick="toggleAddMode()">➕ Şık Ekle</button>
                 <button id="btn-delete-hitbox" class="btn btn-danger" onclick="toggleDeleteMode()">🗑️ Şık Sil</button>
             </div>
@@ -595,27 +591,27 @@
             <button class="btn btn-orange" style="margin-top:5px;" onclick="scanMissingWithOCR()">📡 Boş Sayfaları Yerel
                 OCR ile Tara</button>
             <div id="last-clicked-info"
-                style="font-size:13px; color:var(--p); text-align:center; font-weight:bold; margin-top:8px;">Son
-                Tıklanan Soru: -</div>
+                style="font-size:13px;color:var(--p);text-align:center;font-weight:bold;margin-top:8px;">Son Tıklanan
+                Soru: -</div>
         </div>
         <div class="card">
             <h3>🎤 Cevap Anahtarı (Sesli Giriş)</h3>
-            <button class="btn btn-purple" onclick="extractKeyWithAI()"
-                style="margin-bottom: 8px; font-weight: bold;">🤖 Yapay Zeka ile PDF'ten Oku</button>
+            <button class="btn btn-purple" onclick="extractKeyWithAI()" style="margin-bottom:8px;font-weight:bold;">🤖
+                Yapay Zeka ile PDF'ten Oku</button>
             <button id="voice-btn" class="btn btn-primary" onclick="toggleVoice()">🎤 Sesli Dinleme (Başlat)</button>
             <textarea id="ans-input" placeholder='Klavyeden: ABCDE... veya 1.A 2.B'></textarea>
-            <div style="display: flex; gap: 4px; margin-top: 4px;">
+            <div style="display:flex;gap:4px;margin-top:4px;">
                 <button class="btn btn-orange" onclick="loadKey()"
-                    style="flex: 1; font-size:11px; padding: 8px; min-width: 0;">✅ Onayla</button>
+                    style="flex:1;font-size:11px;padding:8px;min-width:0;">✅ Onayla</button>
                 <button class="btn btn-primary" onclick="downloadTxtBackup()"
-                    style="flex: 1; font-size:11px; padding: 8px; min-width: 0;">💾 İndir</button>
+                    style="flex:1;font-size:11px;padding:8px;min-width:0;">💾 İndir</button>
                 <label for="file-backup-upload" class="btn btn-purple"
-                    style="flex: 1; font-size:11px; margin: 0; padding: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; min-width: 0;">📂
+                    style="flex:1;font-size:11px;margin:0;padding:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;min-width:0;">📂
                     Yedek</label>
                 <input type="file" id="file-backup-upload" accept=".txt" style="display:none;"
                     onchange="uploadTxtBackup(event)">
                 <button class="btn btn-danger" onclick="clearAnswerKey()"
-                    style="flex: 1; font-size:11px; padding: 8px; min-width: 0;">🗑️ Sil</button>
+                    style="flex:1;font-size:11px;padding:8px;min-width:0;">🗑️ Sil</button>
             </div>
         </div>
         <div class="card">
@@ -631,222 +627,115 @@
                     </thead>
                     <tbody id="table-body">
                         <tr>
-                            <td colspan="3" style="color:#999; font-style:italic;">Anahtar yüklenmedi</td>
+                            <td colspan="3" style="color:#999;font-style:italic;">Anahtar yüklenmedi</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
-        <div id="answer-counter" class="card">
-            <span>Cevaplanan:</span>
-            <span class="counter-number" id="counter">0</span>
+        <div id="answer-counter" class="card"><span>Cevaplanan:</span><span class="counter-number" id="counter">0</span>
         </div>
         <button class="btn btn-danger" onclick="clearAll()">🗑️ Tümünü Temizle</button>
         <button class="btn btn-success" onclick="finalize()" id="finalize-btn" disabled>🏁 Sonuçları Gör</button>
         <div id="stats-card"></div>
     </div>
-
     <div id="loading">
         <div class="spinner"></div>
-        <div style="color:var(--d); font-weight:600">Lütfen Bekleyin...</div>
+        <div style="color:var(--d);font-weight:600">Lütfen Bekleyin...</div>
     </div>
     <div id="page-indicator">Sayfa <span id="current-page">0</span> / <span id="total-pages">0</span></div>
     <div class="toast" id="toast"></div>
 
     <script>
-        let currentZoom = 1.0;
-        let userAnswers = {}; let masterKey = {}; let jsonData = []; let pdfDoc = null; window.lastClickedQuestion = null; const renderedPages = new Set();
-        const panel = document.getElementById('panel'); const panelToggle = document.getElementById('panel-toggle'); let panelVisible = true;
-        let activeBookName = "";
-        let countdownInterval = null; let autoSaveInterval = null; let timerPaused = false; let remainingSeconds = 0;
+        let currentZoom = 1.0, userAnswers = {}, masterKey = {}, jsonData = [], pdfDoc = null;
+        let currentTests = [], currentTestLookup = {};
+        window.lastClickedQuestion = null;
+        const renderedPages = new Set();
+        const panel = document.getElementById('panel'), panelToggle = document.getElementById('panel-toggle');
+        let panelVisible = true, activeBookName = "";
+        let countdownInterval = null, autoSaveInterval = null, timerPaused = false, remainingSeconds = 0;
+        let lastVoiceQuestionNum = null, recognition = null, isRecording = false;
+        let isAddMode = false, isDeleteMode = false;
+        let testStructure = [];
 
-        function safeText(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        function safeText(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+        function getVal(obj, key) { return obj ? (obj[key] || obj[key + " "] || obj[key.trim()] || null) : null; }
+        function showToast(msg, type = 'info') { const t = document.getElementById('toast'); t.textContent = msg; t.style.background = type === 'error' ? '#c0392b' : (type === 'success' ? '#27ae60' : '#0984e3'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+        function updateCounter() { const ac = Object.keys(userAnswers).filter(k => userAnswers[k]).length; document.getElementById('counter').textContent = ac; document.getElementById('finalize-btn').disabled = !(ac > 0 && Object.keys(masterKey).length > 0); }
 
-        function initLibrary() {
-            if (window.pywebview && window.pywebview.api) { refreshLibraryList(); setupAutoSave(); }
-            else { setTimeout(initLibrary, 100); }
-        }
+        function initLibrary() { if (window.pywebview && window.pywebview.api) { refreshLibraryList(); setupAutoSave(); } else { setTimeout(initLibrary, 100); } }
         window.addEventListener('DOMContentLoaded', initLibrary);
 
-        function parsePageRange(text) {
-                const nums = new Set();
-                const parts = String(text).split(/[,;\s]+/).filter(Boolean);
-                for (const part of parts) {
-                    if (/^\d+$/.test(part)) nums.add(parseInt(part));
-                    else {
-                        const m = part.match(/^(\d+)\s*-\s*(\d+)$/);
-                        if (m) { let a = +m[1], b = +m[2]; if (a > b) [a, b] = [b, a]; for (let i = a; i <= b; i++) nums.add(i); }
-                    }
-                }
-                return [...nums].sort((a, b) => a - b);
-            }
+        function parsePageRange(text) { const nums = new Set(); String(text).split(/[,;\s]+/).filter(Boolean).forEach(p => { if (/^\d+$/.test(p)) nums.add(parseInt(p)); else { const m = p.match(/^(\d+)\s*-\s*(\d+)$/); if (m) { let a = +m[1], b = +m[2]; if (a > b) [a, b] = [b, a]; for (let i = a; i <= b; i++) nums.add(i); } } }); return [...nums].sort((a, b) => a - b); }
 
-            function commitKeys(map) {
-                const nums = Object.keys(map).map(Number).sort((a, b) => a - b);
-                if (!nums.length) return;
-                nums.forEach(n => { masterKey[String(n)] = map[String(n)]; });
-                renderKeyTable(); syncTextarea(); updateCounter();
-                saveSessionToDisk(false);
-                showToast(`✅ ${nums.length} cevap, ${nums[0]}–${nums[nums.length - 1]} arası sorulara yazıldı.`, "success");
-            }
+        // ═══ KÜTÜPHANE ═══
+        async function refreshLibraryList() {
+            const c = document.getElementById('library-container');
+            if (!window.pywebview || !window.pywebview.api) { c.innerHTML = '<div style="color:red;text-align:center;">Backend bağlantısı yok!</div>'; return; }
+            try {
+                const r = await window.pywebview.api.get_library();
+                if (r.success && r.library.length > 0) { c.innerHTML = ''; r.library.forEach(name => { const item = document.createElement('div'); item.className = 'lib-item'; item.innerHTML = `<span class="lib-item-name">📄 ${safeText(name)}</span><button class="lib-item-btn" onclick="loadSelectedBook('${name.replace(/'/g, "\\'")}')">▶ Çözmeye Başla</button>`; c.appendChild(item); }); }
+                else c.innerHTML = '<div style="color:#999;font-style:italic;text-align:center;padding:20px;">Kütüphaneniz boş. PDF ekleyin!</div>';
+            } catch (e) { showToast("Kütüphane hatası.", "error"); }
+        }
 
-            function writeKeysWithOffset(keyObj) {
-                const localNums = Object.keys(keyObj).map(Number).sort((a, b) => a - b);
-                if (localNums.length === 0) { showToast("Cevap bulunamadı.", "error"); return; }
-                const filledSet = new Set(Object.keys(masterKey).map(Number).filter(n => !isNaN(n)));
-                const opticalSet = new Set();
-                jsonData.forEach(p => (getVal(p, 'choices') || []).forEach(c => {
-                    const q = parseInt(String(getVal(c, 'parent_question') || '').replace(/\s+/g, ''));
-                    if (!isNaN(q)) opticalSet.add(q);
-                }));
-                const allNums = [...opticalSet].sort((a, b) => a - b);
-                const toRanges = arr => {
-                    const out = [];
-                    arr.forEach(n => { if (out.length && out[out.length - 1][1] === n - 1) out[out.length - 1][1] = n; else out.push([n, n]); });
-                    return out.map(r => r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`).join(', ');
-                };
-                const filledInOptical = allNums.filter(n => filledSet.has(n));
-                const missingInOptical = allNums.filter(n => !filledSet.has(n));
-                const filledText = filledInOptical.length ? toRanges(filledInOptical) : '—';
-                const missingText = missingInOptical.length ? toRanges(missingInOptical) : '—';
-                const suggested = missingInOptical[0] || (filledInOptical.length ? Math.max(...filledInOptical) + 1 : 1);
-                const startInput = prompt(
-                    `🤖 ${localNums.length} cevap bulundu.\n✅ Dolu aralıklar: ${filledText}\n❓ Boş aralıklar: ${missingText}\nCevaplar hangi sorudan başlasın? (Öneri: ${suggested})`,
-                    String(suggested)
-                );
-                if (!startInput) { showToast("İşlem iptal edildi, cevaplar yazılmadı.", "info"); return; }
-                const start = parseInt(startInput) || 1;
-                const offset = start - localNums[0];
-                const map = {};
-                localNums.forEach(l => { map[String(l + offset)] = keyObj[String(l)]; });
-                commitKeys(map);
-            }
-
-            async function extractKeyWithAI() {
-                if (!window.pywebview || !window.pywebview.api) return showToast("Backend bağlantısı yok!", "error");
-
-                const pageInput = prompt("Cevap anahtarının bulunduğu sayfa(lar):\nTek sayfa: 5   |   Çoklu: 5,6,7   |   Aralık: 5-7", "1");
-                if (!pageInput) return;
-                const pages = parsePageRange(pageInput);
-                if (!pages.length) return showToast("Geçerli sayfa girilmedi.", "error");
-
-                document.getElementById('loading').classList.add('show');
-                const perPage = [];
-                try {
-                    for (let i = 0; i < pages.length; i++) {
-                        const p = pages[i];
-                        document.querySelector('#loading div:last-child').textContent = `Sayfa ${p} okunuyor... (${i + 1}/${pages.length})`;
-                        const res = await window.pywebview.api.extract_key_with_ai(p);
-                        if (res.success && res.key && Object.keys(res.key).length) perPage.push({ page: p, key: res.key });
-                        else showToast(`Sayfa ${p}: cevap bulunamadı.`, "error");
-                    }
-                    if (!perPage.length) { showToast("Hiçbir sayfada cevap bulunamadı.", "error"); return; }
-
-                    // Sayfalar arasında numara çakışması var mı? (her sayfa 1'den mi başlıyor?)
-                    const seen = new Set(); let overlap = false;
-                    perPage.forEach(it => Object.keys(it.key).forEach(k => { if (seen.has(k)) overlap = true; seen.add(k); }));
-
-                    if (!overlap) {
-                        // Numaralar sayfalar boyunca akıyor → birleştir, tek ofset uygula
-                        const merged = {};
-                        perPage.forEach(it => Object.assign(merged, it.key));
-                        writeKeysWithOffset(merged);
-                    } else {
-                        // Numaralar her sayfada yeniden başlıyor → zincirle
-                        const existingNums = Object.keys(masterKey).map(Number).filter(n => !isNaN(n));
-                        const suggested = existingNums.length ? Math.max(...existingNums) + 1 : 1;
-                        const startInput = prompt(
-                            `Sayfalarda numaralandırma yeniden başlıyor; cevaplar zincirlenecek.\nİlk sayfanın cevabı hangi sorudan başlasın? (Öneri: ${suggested})`,
-                            String(suggested)
-                        );
-                        if (!startInput) { showToast("İşlem iptal edildi.", "info"); return; }
-                        let cursor = parseInt(startInput) || 1;
-                        const map = {};
-                        perPage.forEach(it => {
-                            const locals = Object.keys(it.key).map(Number).sort((a, b) => a - b);
-                            const off = cursor - locals[0];
-                            locals.forEach(l => { map[String(l + off)] = it.key[String(l)]; });
-                            cursor += locals.length;
-                        });
-                        commitKeys(map);
-                    }
-                } catch (e) {
-                    showToast("❌ Yapay zeka sunucusuna bağlanılamadı.", "error");
-                } finally {
-                    document.getElementById('loading').classList.remove('show');
-                }
-            }
-
-        async function scanMissingWithOCR() {
-            if (!window.pywebview || !activeBookName) return showToast("Önce bir kitap yükleyin!", "error");
-            const missing = jsonData.filter(p => (getVal(p, 'choices') || []).length === 0)
-                .map(p => parseInt(getVal(p, 'page'))).filter(n => !isNaN(n)).sort((a, b) => a - b);
-            if (missing.length === 0) return showToast("Boş sayfa yok, her şey tamam! ✅", "success");
-            const status = await window.pywebview.api.get_ocr_status();
-            if (!status.available) return showToast("❌ RapidOCR kurulu değil. Terminal: pip install rapidocr-onnxruntime", "error");
-            if (!confirm(`${missing.length} boş sayfa yerel OCR ile taranacak.\nDevam edilsin mi?`)) return;
+        async function triggerPythonPdfSelect() {
+            if (!window.pywebview) return;
             document.getElementById('loading').classList.add('show');
-            let nextQ = 1;
-            jsonData.forEach(p => (getVal(p, 'choices') || []).forEach(c => {
-                const q = parseInt(String(c.parent_question)); if (!isNaN(q) && q >= nextQ) nextQ = q + 1;
-            }));
-            let totalAdded = 0, done = 0;
-            for (const pn of missing) {
-                document.querySelector('#loading div:last-child').textContent = `Sayfa ${pn} taranıyor... (${done + 1}/${missing.length})`;
-                try {
-                    const res = await window.pywebview.api.ocr_parse_page(pn, nextQ);
-                    if (res.success) {
-                        const pd = jsonData.find(p => parseInt(getVal(p, 'page')) === pn);
-                        if (pd) pd.choices = (pd.choices || []).concat(res.choices);
-                        nextQ = res.next_q; totalAdded += res.questions;
-                    }
-                } catch (e) { }
-                done++;
-            }
-            renumberAllQuestions();
-            rebuildViewer();
-            renderKeyTable(); syncTextarea(); updateCounter();
-            saveSessionToDisk(false);
+            try {
+                const r = await window.pywebview.api.select_and_parse_pdf();
+                if (r.success) { await refreshLibraryList(); showToast("✅ Kitap eklendi!", "success"); loadSelectedBook(r.bookName); }
+                else showToast("❌ " + r.error, "error");
+            } catch (e) { showToast("PDF işlenemedi.", "error"); }
             document.getElementById('loading').classList.remove('show');
-            showToast(`✅ OCR tamam: ${totalAdded} soru bulundu ve fiziksel sıraya göre numaralandırıldı.`, "success");
         }
 
-        function renumberAllQuestions() {
-            const sortedPages = jsonData.map(p => parseInt(getVal(p, 'page'))).filter(n => !isNaN(n)).sort((a, b) => a - b);
-            const mapOldNew = {}; let next = 1;
-            sortedPages.forEach(pn => {
-                const pd = jsonData.find(p => parseInt(getVal(p, 'page')) === pn);
-                const choices = getVal(pd, 'choices') || [];
-                const seq = [];
-                choices.forEach(c => { const q = String(c.parent_question); if (!seq.includes(q)) seq.push(q); });
-                seq.forEach(oldQ => { mapOldNew[oldQ] = next; next++; });
-                choices.forEach(c => { c.parent_question = mapOldNew[String(c.parent_question)]; });
-            });
-            const newUA = {}; Object.keys(userAnswers).forEach(k => { const m = mapOldNew[k]; if (m) newUA[String(m)] = userAnswers[k]; });
-            userAnswers = newUA;
-            const newMK = {}; Object.keys(masterKey).forEach(k => { const m = mapOldNew[k]; if (m) newMK[String(m)] = masterKey[k]; });
-            masterKey = newMK;
+        async function loadSelectedBook(bookName) {
+            document.getElementById('loading').classList.add('show');
+            activeBookName = bookName; finishTimer(true);
+            try {
+                const r = await window.pywebview.api.load_book_data(bookName);
+                if (r.success) {
+                    jsonData = r.data.jsonData || []; masterKey = r.data.answerKey || {}; userAnswers = r.data.userAnswers || {};
+                    currentTests = r.data.tests || []; currentTestLookup = r.data.testLookup || {};
+                    testStructure = r.data.testStructure || [];
+                    pdfDoc = await pdfjsLib.getDocument('current.pdf').promise;
+                    document.getElementById('total-pages').textContent = pdfDoc.numPages;
+                    document.getElementById('pdf-render-area').innerHTML = ''; renderedPages.clear();
+                    jsonData.forEach(pd => {
+                        const pn = parseInt(getVal(pd, 'page'));
+                        if (pn && pn <= pdfDoc.numPages) { const ph = document.createElement('div'); ph.className = 'page-box placeholder'; ph.dataset.page = pn; ph.style.height = '820px'; ph.innerHTML = `<div class="page-number">S.${pn}</div><div style="opacity:0.5">⏳</div>`; document.getElementById('pdf-render-area').appendChild(ph); observer.observe(ph); }
+                    });
+                    document.getElementById('upload-zone').style.display = 'none';
+                    document.getElementById('home-btn').style.display = 'block';
+                    document.getElementById('page-indicator').style.display = 'block';
+                    renderKeyTable(); syncTextarea(); updateCounter();
+                    const ec = jsonData.filter(p => (getVal(p, 'choices') || []).length === 0).length;
+                    if (ec > 0) showToast(`⚠️ ${ec} boş sayfa var. OCR ile tarayın.`, "info");
+                    if (currentTests.length > 0) showToast(`🎯 ${currentTests.length} test: ${currentTests.map(t => t.name).join(', ')}`, "success");
+                    showToast(`📖 ${bookName} yüklendi!`, "success");
+                } else showToast("Kitap yüklenemedi!", "error");
+            } catch (e) { showToast("Hata!", "error"); }
+            document.getElementById('loading').classList.remove('show');
         }
 
-        function rebuildViewer() {
-            renderedPages.clear();
-            document.getElementById('pdf-render-area').innerHTML = '';
-            jsonData.forEach(pd => {
-                const pageNum = parseInt(getVal(pd, 'page'));
-                if (pageNum && pdfDoc && pageNum <= pdfDoc.numPages) {
-                    const ph = document.createElement('div'); ph.className = 'page-box placeholder'; ph.dataset.page = pageNum; ph.style.height = '820px';
-                    ph.innerHTML = `<div class="page-number">S.${pageNum}</div><div style="opacity:0.5">⏳ Kaydırınca yüklenecek...</div>`;
-                    document.getElementById('pdf-render-area').appendChild(ph); observer.observe(ph);
-                }
-            });
+        async function saveSessionToDisk(show = true) {
+            if (!window.pywebview || !activeBookName) return;
+            const pkg = { jsonData, answerKey: masterKey, userAnswers, tests: currentTests, testLookup: currentTestLookup, testStructure: testStructure };
+            try {
+                const r = await window.pywebview.api.save_book_data(activeBookName, JSON.stringify(pkg));
+                if (r.success && show) showToast("💾 Kaydedildi!", "success");
+            } catch (e) { showToast("Kaydetme hatası!", "error"); }
         }
 
         function returnToHome() {
             if (activeBookName) saveSessionToDisk(false);
             finishTimer(true);
-            activeBookName = ""; jsonData = []; masterKey = {}; userAnswers = {}; pdfDoc = null; window.lastClickedQuestion = null; renderedPages.clear(); lastVoiceQuestionNum = null;
+            activeBookName = ""; jsonData = []; masterKey = {}; userAnswers = {};
+            currentTests = []; currentTestLookup = []; testStructure = [];
+            pdfDoc = null; window.lastClickedQuestion = null; renderedPages.clear(); lastVoiceQuestionNum = null;
             document.getElementById('pdf-render-area').innerHTML = '';
-            currentZoom = 1.0; document.getElementById('pdf-render-area').style.transform = `scale(${currentZoom})`;
+            currentZoom = 1.0; document.getElementById('pdf-render-area').style.transform = `scale(1)`;
             document.getElementById('upload-zone').style.display = 'block';
             document.getElementById('home-btn').style.display = 'none';
             document.getElementById('page-indicator').style.display = 'none';
@@ -856,198 +745,286 @@
             showToast("🏠 Ana sayfaya dönüldü.", "info");
         }
 
-        function setupAutoSave() {
-            if (autoSaveInterval) clearInterval(autoSaveInterval);
-            autoSaveInterval = setInterval(() => { if (activeBookName) saveSessionToDisk(false); }, 30 * 60 * 1000);
+        function setupAutoSave() { if (autoSaveInterval) clearInterval(autoSaveInterval); autoSaveInterval = setInterval(() => { if (activeBookName) saveSessionToDisk(false); }, 30 * 60 * 1000); }
+
+        // ═══ AI CEVAP ANAHTARI (TEST BAZLI) ═══
+        async function extractKeyWithAI() {
+            if (!window.pywebview || !window.pywebview.api) return showToast("Backend bağlantısı yok!", "error");
+            const pageInput = prompt("Cevap anahtarının bulunduğu sayfa(lar):\nTek: 106 | Çoklu: 106,107 | Aralık: 106-108", "1");
+            if (!pageInput) return;
+            const pages = parsePageRange(pageInput);
+            if (!pages.length) return showToast("Geçerli sayfa girilmedi.", "error");
+
+            document.getElementById('loading').classList.add('show');
+            let allBlocks = [];
+
+            try {
+                for (let i = 0; i < pages.length; i++) {
+                    const p = pages[i];
+                    document.querySelector('#loading div:last-child').textContent = `Sayfa ${p} okunuyor... (${i + 1}/${pages.length})`;
+                    const res = await window.pywebview.api.extract_key_with_ai(p);
+                    if (res.success && res.test_blocks && res.test_blocks.length > 0) {
+                        res.test_blocks.forEach(tb => {
+                            const exists = allBlocks.some(b => b.name === tb.name);
+                            if (!exists) allBlocks.push(tb);
+                        });
+                        showToast(`Sayfa ${p}: ${res.test_blocks.length} test bloğu bulundu.`, "success");
+                    } else {
+                        showToast(`Sayfa ${p}: cevap bulunamadı.`, "error");
+                    }
+                }
+
+                if (allBlocks.length === 0) { showToast("Hiçbir sayfada test bloğu bulunamadı.", "error"); return; }
+
+                let summary = `🎯 ${allBlocks.length} test bloğu bulundu:\n\n`;
+                let totalAnswers = 0;
+                allBlocks.forEach(tb => {
+                    const count = Object.keys(tb.answers).length;
+                    totalAnswers += count;
+                    summary += `  • ${tb.name} (${count} soru)\n`;
+                });
+                summary += `\nToplam: ${totalAnswers} cevap\n\nCevap tablosuna yazılsın mı?`;
+
+                if (!confirm(summary)) { showToast("İptal edildi.", "info"); return; }
+
+                let cursor = 1;
+                let writtenCount = 0;
+                testStructure = [];
+
+                allBlocks.forEach(block => {
+                    const answers = block.answers;
+                    const localNums = Object.keys(answers).map(Number).sort((a, b) => a - b);
+                    const startQ = cursor;
+                    localNums.forEach(localQ => {
+                        const letter = answers[String(localQ)];
+                        masterKey[String(cursor)] = letter;
+                        cursor++;
+                        writtenCount++;
+                    });
+                    testStructure.push({ name: block.name, start: startQ, end: cursor - 1, total: localNums.length });
+                });
+
+                renderKeyTable(); syncTextarea(); updateCounter(); saveSessionToDisk(false);
+                showToast(`✅ ${writtenCount} cevap yazıldı! (${allBlocks.length} test: ${allBlocks.map(t => t.name).join(', ')})`, "success");
+
+            } catch (e) {
+                showToast("❌ AI hatası: " + e.message, "error");
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+            }
         }
 
+        // ═══ OCR ═══
+        async function scanMissingWithOCR() {
+            if (!window.pywebview || !activeBookName) return showToast("Önce kitap yükleyin!", "error");
+            const missing = jsonData.filter(p => (getVal(p, 'choices') || []).length === 0).map(p => parseInt(getVal(p, 'page'))).filter(n => !isNaN(n)).sort((a, b) => a - b);
+            if (!missing.length) return showToast("Boş sayfa yok! ✅", "success");
+            const st = await window.pywebview.api.get_ocr_status();
+            if (!st.available) return showToast("❌ RapidOCR kurulu değil.", "error");
+            if (!confirm(`${missing.length} boş sayfa OCR ile taranacak. Devam?`)) return;
+            document.getElementById('loading').classList.add('show');
+            let nextQ = 1;
+            jsonData.forEach(p => (getVal(p, 'choices') || []).forEach(c => { const q = parseInt(String(c.parent_question)); if (!isNaN(q) && q >= nextQ) nextQ = q + 1; }));
+            let totalAdded = 0, done = 0;
+            for (const pn of missing) {
+                document.querySelector('#loading div:last-child').textContent = `Sayfa ${pn} taranıyor... (${done + 1}/${missing.length})`;
+                try {
+                    const res = await window.pywebview.api.ocr_parse_page(pn, nextQ);
+                    if (res.success) { const pd = jsonData.find(p => parseInt(getVal(p, 'page')) === pn); if (pd) pd.choices = (pd.choices || []).concat(res.choices); nextQ = res.next_q; totalAdded += res.questions; }
+                } catch (e) { }
+                done++;
+            }
+            renumberAllQuestions(); rebuildViewer(); renderKeyTable(); syncTextarea(); updateCounter(); saveSessionToDisk(false);
+            document.getElementById('loading').classList.remove('show');
+            showToast(`✅ OCR tamam: ${totalAdded} soru bulundu.`, "success");
+        }
+
+        function renumberAllQuestions() {
+            const sortedPages = jsonData.map(p => parseInt(getVal(p, 'page'))).filter(n => !isNaN(n)).sort((a, b) => a - b);
+            const mapOldNew = {}; let next = 1;
+            sortedPages.forEach(pn => {
+                const pd = jsonData.find(p => parseInt(getVal(p, 'page')) === pn);
+                const choices = getVal(pd, 'choices') || []; const seq = [];
+                choices.forEach(c => { const q = String(c.parent_question); if (!seq.includes(q)) seq.push(q); });
+                seq.forEach(oq => { mapOldNew[oq] = next; next++; });
+                choices.forEach(c => { c.parent_question = mapOldNew[String(c.parent_question)]; });
+            });
+            const nUA = {}; Object.keys(userAnswers).forEach(k => { const m = mapOldNew[k]; if (m) nUA[String(m)] = userAnswers[k]; }); userAnswers = nUA;
+            const nMK = {}; Object.keys(masterKey).forEach(k => { const m = mapOldNew[k]; if (m) nMK[String(m)] = masterKey[k]; }); masterKey = nMK;
+        }
+
+        function rebuildViewer() {
+            renderedPages.clear(); document.getElementById('pdf-render-area').innerHTML = '';
+            jsonData.forEach(pd => {
+                const pn = parseInt(getVal(pd, 'page'));
+                if (pn && pdfDoc && pn <= pdfDoc.numPages) { const ph = document.createElement('div'); ph.className = 'page-box placeholder'; ph.dataset.page = pn; ph.style.height = '820px'; ph.innerHTML = `<div class="page-number">S.${pn}</div><div style="opacity:0.5">⏳</div>`; document.getElementById('pdf-render-area').appendChild(ph); observer.observe(ph); }
+            });
+        }
+
+        // ═══ SÜRE ═══
         function startCountdown() {
-            const minutesInput = document.getElementById('timer-duration').value;
-            if (!minutesInput || minutesInput <= 0) return showToast("Lütfen geçerli bir süre girin!", "error");
-            clearInterval(countdownInterval);
-            remainingSeconds = parseInt(minutesInput) * 60;
-            timerPaused = false;
+            const m = document.getElementById('timer-duration').value;
+            if (!m || m <= 0) return showToast("Geçerli süre girin!", "error");
+            clearInterval(countdownInterval); remainingSeconds = parseInt(m) * 60; timerPaused = false;
             document.getElementById('timer-setup-card').style.display = 'none';
             document.getElementById('floating-timer').style.display = 'flex';
-            const btnPause = document.getElementById('btn-pause-resume');
-            btnPause.innerHTML = '⏸️ Duraklat'; btnPause.classList.replace('btn-success', 'btn-orange');
+            const bp = document.getElementById('btn-pause-resume'); bp.innerHTML = '⏸️ Duraklat'; bp.className = 'btn btn-orange'; bp.style.cssText = 'padding:6px 12px;width:auto;margin:0;';
             updateTimerDisplay();
-            countdownInterval = setInterval(() => {
-                if (!timerPaused) {
-                    remainingSeconds--; updateTimerDisplay();
-                    if (remainingSeconds <= 0) { finishTimer(true); alert("⏰ Sınav süreniz başarıyla sona erdi!"); finalize(); }
-                }
-            }, 1000);
-            showToast(`⏳ ${minutesInput} dakikalık sınav başladı!`, "info");
+            countdownInterval = setInterval(() => { if (!timerPaused) { remainingSeconds--; updateTimerDisplay(); if (remainingSeconds <= 0) { finishTimer(true); alert("⏰ Süre doldu!"); finalize(); } } }, 1000);
+            showToast(`⏳ ${m} dakikalık sınav başladı!`, "info");
         }
-
         function togglePauseResume() {
-            timerPaused = !timerPaused; const btn = document.getElementById('btn-pause-resume');
-            if (timerPaused) { btn.innerHTML = '▶️ Devam Et'; btn.classList.replace('btn-orange', 'btn-success'); showToast('⏸️ Sınav duraklatıldı.', 'info'); }
-            else { btn.innerHTML = '⏸️ Duraklat'; btn.classList.replace('btn-success', 'btn-orange'); showToast('▶️ Sınav devam ediyor.', 'info'); }
+            timerPaused = !timerPaused; const b = document.getElementById('btn-pause-resume');
+            if (timerPaused) { b.innerHTML = '▶️ Devam Et'; b.className = 'btn btn-success'; b.style.cssText = 'padding:6px 12px;width:auto;margin:0;'; }
+            else { b.innerHTML = '⏸️ Duraklat'; b.className = 'btn btn-orange'; b.style.cssText = 'padding:6px 12px;width:auto;margin:0;'; }
         }
-
         function finishTimer(silent = false) {
-            clearInterval(countdownInterval); document.getElementById('floating-timer').style.display = 'none'; document.getElementById('timer-setup-card').style.display = 'flex';
-            if (!silent) { showToast('🛑 Sınav bitirildi ve sonuçlar hesaplandı.', 'info'); finalize(); }
+            clearInterval(countdownInterval);
+            document.getElementById('floating-timer').style.display = 'none';
+            document.getElementById('timer-setup-card').style.display = 'flex';
+            if (!silent) { showToast('🛑 Sınav bitirildi.', 'info'); finalize(); }
         }
-
         function updateTimerDisplay() {
-            let hrs = Math.floor(remainingSeconds / 3600); let mins = Math.floor((remainingSeconds % 3600) / 60); let secs = remainingSeconds % 60;
-            document.getElementById('floating-time-display').textContent = (hrs < 10 ? "0" : "") + hrs + ":" + (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
+            const h = Math.floor(remainingSeconds / 3600), m = Math.floor((remainingSeconds % 3600) / 60), s = remainingSeconds % 60;
+            document.getElementById('floating-time-display').textContent = (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
         }
 
-        async function refreshLibraryList() {
-            const container = document.getElementById('library-container');
-            if (!window.pywebview || !window.pywebview.api) { container.innerHTML = '<div style="color:red; text-align:center;">Backend bağlantısı kurulamadı!</div>'; return; }
+        // ═══ CEVAP ANAHTARI (MANUEL) ═══
+        function commitKeys(map) { const nums = Object.keys(map).map(Number).sort((a, b) => a - b); if (!nums.length) return; nums.forEach(n => { masterKey[String(n)] = map[String(n)]; }); renderKeyTable(); syncTextarea(); updateCounter(); saveSessionToDisk(false); showToast(`✅ ${nums.length} cevap yazıldı.`, "success"); }
+
+        function writeKeysWithOffset(keyObj) {
+            const localNums = Object.keys(keyObj).map(Number).sort((a, b) => a - b);
+            if (!localNums.length) { showToast("Cevap bulunamadı.", "error"); return; }
+            const filledSet = new Set(Object.keys(masterKey).map(Number).filter(n => !isNaN(n)));
+            const opticalSet = new Set();
+            jsonData.forEach(p => (getVal(p, 'choices') || []).forEach(c => { const q = parseInt(String(getVal(c, 'parent_question') || '').replace(/\s+/g, '')); if (!isNaN(q)) opticalSet.add(q); }));
+            const allNums = [...opticalSet].sort((a, b) => a - b);
+            const toRanges = arr => { const out = []; arr.forEach(n => { if (out.length && out[out.length - 1][1] === n - 1) out[out.length - 1][1] = n; else out.push([n, n]); }); return out.map(r => r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`).join(', '); };
+            const fi = allNums.filter(n => filledSet.has(n)), mi = allNums.filter(n => !filledSet.has(n));
+            const suggested = mi[0] || (fi.length ? Math.max(...fi) + 1 : 1);
+            const si = prompt(`🤖 ${localNums.length} cevap bulundu.\n✅ Dolu: ${fi.length ? toRanges(fi) : '—'}\n❓ Boş: ${mi.length ? toRanges(mi) : '—'}\nHangi sorudan başlasın? (Öneri: ${suggested})`, String(suggested));
+            if (!si) { showToast("İptal edildi.", "info"); return; }
+            const start = parseInt(si) || 1, offset = start - localNums[0], map = {};
+            localNums.forEach(l => { map[String(l + offset)] = keyObj[String(l)]; });
+            commitKeys(map);
+        }
+
+        function syncTextarea() { document.getElementById('ans-input').value = Object.keys(masterKey).sort((a, b) => parseInt(a) - parseInt(b)).map(k => `${k}.${masterKey[k]}`).join("  "); }
+
+        function shiftDownFrom(startNum) {
+            startNum = parseInt(startNum);
+            const sortedNums = Object.keys(masterKey).map(Number).sort((a, b) => b - a);
+            let newMasterKey = {};
+            Object.keys(masterKey).forEach(k => { if (parseInt(k) < startNum) newMasterKey[k] = masterKey[k]; });
+            sortedNums.forEach(num => { if (num >= startNum) newMasterKey[String(num + 1)] = masterKey[String(num)]; });
+            newMasterKey[String(startNum)] = "?";
+            masterKey = newMasterKey;
+            renderKeyTable(); syncTextarea();
+            showToast(`${startNum}. sorudan sonrası kaydırıldı.`, 'info');
+        }
+
+        function loadKey() {
+            const raw = document.getElementById('ans-input').value.trim();
+            if (!raw) return showToast('Boş!', 'error');
+            masterKey = {};
+            const cleanMatches = raw.toUpperCase().match(/[A-E]/g);
+            if (cleanMatches) cleanMatches.forEach((c, i) => { masterKey[String(i + 1)] = c; });
+            showToast('✅ Tabloya Aktarıldı.', 'success');
+            renderKeyTable(); updateCounter();
+        }
+
+        async function downloadTxtBackup() {
+            if (Object.keys(masterKey).length === 0) return showToast('İndirilecek cevap yok!', 'error');
+            let txtContent = `--- Kayıtlı Cevap Anahtarı ---\n\n`;
+            Object.keys(masterKey).sort((a, b) => parseInt(a) - parseInt(b)).forEach(k => { txtContent += `${k}. Soru -> ${masterKey[k]}\n`; });
             try {
-                const result = await window.pywebview.api.get_library();
-                if (result.success && result.library.length > 0) {
-                    container.innerHTML = '';
-                    result.library.forEach(name => {
-                        const item = document.createElement('div'); item.className = 'lib-item';
-                        const nameSpan = document.createElement('span'); nameSpan.className = 'lib-item-name'; nameSpan.textContent = `📄 ${name}`;
-                        const btn = document.createElement('button'); btn.className = 'lib-item-btn'; btn.textContent = '▶ Çözmeye Başla'; btn.onclick = () => loadSelectedBook(name);
-                        item.appendChild(nameSpan); item.appendChild(btn); container.appendChild(item);
-                    });
-                } else { container.innerHTML = '<div style="color:#999; font-style:italic; text-align:center; padding:20px;">Kütüphaneniz henüz boş. Yukarıdan PDF ekleyin!</div>'; }
-            } catch (e) { showToast("Kütüphane yüklenirken hata oluştu.", "error"); }
+                const res = await window.pywebview.api.export_txt(activeBookName, txtContent);
+                if (res && res.success) showToast('✅ cevaplar klasörüne kaydedildi!', 'success');
+                else showToast('❌ Kaydedilemedi.', 'error');
+            } catch (e) { showToast('❌ Hata: ' + e, 'error'); }
         }
-
-        async function triggerPythonPdfSelect() {
-            if (!window.pywebview) return;
-            document.getElementById('loading').classList.add('show');
-            try {
-                const result = await window.pywebview.api.select_and_parse_pdf();
-                if (result.success) { await refreshLibraryList(); showToast("✅ Kitap kütüphaneye başarıyla eklendi!", "success"); loadSelectedBook(result.bookName); }
-                else { showToast("❌ " + result.error, "error"); }
-            } catch (e) { showToast("Sistem hatası: PDF işlenemedi.", "error"); }
-            document.getElementById('loading').classList.remove('show');
-        }
-
-        async function loadSelectedBook(bookName) {
-            document.getElementById('loading').classList.add('show');
-            activeBookName = bookName; finishTimer(true);
-            try {
-                const result = await window.pywebview.api.load_book_data(bookName);
-                if (result.success) {
-                    jsonData = result.data.jsonData || []; masterKey = result.data.answerKey || {}; userAnswers = result.data.userAnswers || {};
-                    pdfDoc = await pdfjsLib.getDocument('current.pdf').promise;
-                    document.getElementById('total-pages').textContent = pdfDoc.numPages;
-                    document.getElementById('pdf-render-area').innerHTML = ''; renderedPages.clear();
-                    jsonData.forEach(pd => {
-                        const pageNum = parseInt(getVal(pd, 'page'));
-                        if (pageNum && pageNum <= pdfDoc.numPages) {
-                            const ph = document.createElement('div'); ph.className = 'page-box placeholder'; ph.dataset.page = pageNum; ph.style.height = '820px';
-                            ph.innerHTML = `<div class="page-number">S.${pageNum}</div><div style="opacity:0.5">⏳ Kaydırınca yüklenecek...</div>`;
-                            document.getElementById('pdf-render-area').appendChild(ph); observer.observe(ph);
-                        }
-                    });
-                    document.getElementById('upload-zone').style.display = 'none'; document.getElementById('home-btn').style.display = 'block'; document.getElementById('page-indicator').style.display = 'block';
-                    renderKeyTable(); syncTextarea(); updateCounter();
-                    const emptyCount = jsonData.filter(p => (getVal(p, 'choices') || []).length === 0).length;
-                    if (emptyCount > 0) showToast(`⚠️ ${emptyCount} sayfada şık bulunamadı (tarama olabilir). Panelden 'OCR ile Tara' butonunu kullanın.`, "info");
-                    showToast(`🎯 ${bookName} yüklendi. Başarılar!`, "success");
-                } else { showToast("Kitap verisi yüklenemedi!", "error"); }
-            } catch (e) { showToast("PDF veya Veri Hatası!", "error"); }
-            document.getElementById('loading').classList.remove('show');
-        }
-
-        async function saveSessionToDisk(showNotification = true) {
-            if (!window.pywebview || !activeBookName) return;
-            const package = { "jsonData": jsonData, "answerKey": masterKey, "userAnswers": userAnswers };
-            try {
-                const result = await window.pywebview.api.save_book_data(activeBookName, JSON.stringify(package));
-                if (result.success && showNotification) showToast("💾 Tüm ilerleme kaydedildi!", "success");
-            } catch (e) { showToast("Kaydetme hatası!", "error"); }
-        }
-
-        panelToggle.addEventListener('click', () => {
-            panelVisible = !panelVisible;
-            if (panelVisible) {
-                panel.classList.remove('hidden'); panelToggle.classList.remove('panel-hidden'); panelToggle.innerHTML = '☰'; panelToggle.style.right = '380px'; document.getElementById('page-indicator').style.right = '400px';
-            } else {
-                panel.classList.add('hidden'); panelToggle.classList.add('panel-hidden'); panelToggle.innerHTML = '◀'; panelToggle.style.right = '20px'; document.getElementById('page-indicator').style.right = '20px';
-            }
-        });
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting && pdfDoc) {
-                    const pageNum = parseInt(entry.target.dataset.page);
-                    if (!renderedPages.has(pageNum)) { renderPage(pageNum); renderedPages.add(pageNum); }
-                }
-            });
-        }, { root: document.getElementById('viewer'), rootMargin: '300px' });
-
-        function getVal(obj, key) { return obj ? (obj[key] || obj[key + " "] || obj[key.trim()] || null) : null; }
-        function showToast(msg, type = 'info') { const t = document.getElementById('toast'); t.textContent = msg; t.style.background = type === 'error' ? '#c0392b' : (type === 'success' ? '#27ae60' : '#0984e3'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
-        function updateCounter() { const answeredCount = Object.keys(userAnswers).filter(k => userAnswers[k]).length; document.getElementById('counter').textContent = answeredCount; document.getElementById('finalize-btn').disabled = !(answeredCount > 0 && Object.keys(masterKey).length > 0); }
 
         function uploadTxtBackup(event) {
             const file = event.target.files[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = function (e) {
                 const lines = e.target.result.split('\n'); let parsedCount = 0; masterKey = {};
-                lines.forEach(line => {
-                    const match = line.match(/(\d+)\s*[\.\s\-\>]+\s*([A-E])/i);
-                    if (match) { masterKey[match[1].trim()] = match[2].trim().toUpperCase(); parsedCount++; }
-                });
+                lines.forEach(line => { const match = line.match(/(\d+)\s*[\.\s\-\>]+\s*([A-E])/i); if (match) { masterKey[match[1].trim()] = match[2].trim().toUpperCase(); parsedCount++; } });
                 if (parsedCount > 0) { renderKeyTable(); syncTextarea(); updateCounter(); showToast(`📂 ${parsedCount} cevap yüklendi.`, 'success'); }
                 else showToast('❌ Başarısız dosya!', 'error');
                 event.target.value = '';
-            }; reader.readAsText(file);
+            };
+            reader.readAsText(file);
         }
 
+        function clearAnswerKey() {
+            if (!confirm('Anahtar tamamen silinecek. Emin misiniz?')) return;
+            masterKey = {}; document.getElementById('ans-input').value = ''; lastVoiceQuestionNum = null;
+            renderKeyTable(); updateCounter(); showToast('🗑️ Temizlendi.', 'info');
+        }
+
+        // ═══ TABLO ═══
         function renderKeyTable() {
-            const tbody = document.getElementById('table-body'); tbody.innerHTML = '';
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
             const keys = Object.keys(masterKey).map(Number).filter(n => !isNaN(n));
-            if (keys.length === 0) { tbody.innerHTML = '<tr><td colspan="3" style="color:#999; font-style:italic;">Anahtar yüklenmedi</td></tr>'; return; }
-            const minKey = Math.min(...keys); const maxKey = Math.max(...keys);
-            for (let num = minKey; num <= maxKey; num++) {
-                const tr = document.createElement('tr'); tr.dataset.rowNum = num; const ans = masterKey[String(num)];
-                if (ans) { tr.innerHTML = `<td style="font-weight:600;">${num}</td><td><span class="cell-ans" contenteditable="true" data-num="${num}">${safeText(ans)}</span></td><td><button class="btn-shift" onclick="shiftDownFrom('${num}')">▼</button></td>`; }
-                else { tr.innerHTML = `<td style="font-weight:600; color:#e74c3c;">${num}</td><td><span class="cell-ans" contenteditable="true" data-num="${num}" style="background:#ff7675; color:white;">❓</span></td><td><button class="btn-shift" onclick="shiftDownFrom('${num}')">▼</button></td>`; }
-                tbody.appendChild(tr);
+            if (keys.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="color:#999;font-style:italic;">Anahtar yüklenmedi</td></tr>';
+                return;
             }
+
+            if (testStructure.length > 0) {
+                testStructure.forEach(test => {
+                    const headerRow = document.createElement('tr');
+                    headerRow.innerHTML = `<td colspan="3" style="background:#667eea;color:white;font-weight:bold;padding:8px;text-align:center;font-size:13px;">📝 ${safeText(test.name)} (${test.total} soru)</td>`;
+                    tbody.appendChild(headerRow);
+                    for (let gq = test.start; gq <= test.end; gq++) {
+                        const localQ = gq - test.start + 1;
+                        const ans = masterKey[String(gq)];
+                        const tr = document.createElement('tr');
+                        tr.dataset.rowNum = gq;
+                        if (ans) {
+                            tr.innerHTML = `<td style="font-weight:600;">${localQ}</td><td><span class="cell-ans" contenteditable="true" data-num="${gq}">${safeText(ans)}</span></td><td><button class="btn-shift" onclick="shiftDownFrom('${gq}')">▼</button></td>`;
+                        } else {
+                            tr.innerHTML = `<td style="font-weight:600;color:#e74c3c;">${localQ}</td><td><span class="cell-ans" contenteditable="true" data-num="${gq}" style="background:#ff7675;color:white;">❓</span></td><td><button class="btn-shift" onclick="shiftDownFrom('${gq}')">▼</button></td>`;
+                        }
+                        tbody.appendChild(tr);
+                    }
+                });
+            } else {
+                const minKey = Math.min(...keys), maxKey = Math.max(...keys);
+                for (let num = minKey; num <= maxKey; num++) {
+                    const tr = document.createElement('tr'); tr.dataset.rowNum = num;
+                    const ans = masterKey[String(num)];
+                    if (ans) {
+                        tr.innerHTML = `<td style="font-weight:600;">${num}</td><td><span class="cell-ans" contenteditable="true" data-num="${num}">${safeText(ans)}</span></td><td><button class="btn-shift" onclick="shiftDownFrom('${num}')">▼</button></td>`;
+                    } else {
+                        tr.innerHTML = `<td style="font-weight:600;color:#e74c3c;">${num}</td><td><span class="cell-ans" contenteditable="true" data-num="${num}" style="background:#ff7675;color:white;">❓</span></td><td><button class="btn-shift" onclick="shiftDownFrom('${num}')">▼</button></td>`;
+                    }
+                    tbody.appendChild(tr);
+                }
+            }
+
             document.querySelectorAll('.cell-ans').forEach(cell => {
                 cell.addEventListener('blur', (e) => {
-                    const num = e.target.dataset.num; const val = e.target.textContent.trim().toUpperCase();
-                    if (/[A-E\?]/.test(val) && val.length === 1) { if (val === '?') delete masterKey[num]; else masterKey[num] = val; syncTextarea(); renderKeyTable(); }
-                    else { e.target.textContent = masterKey[num] || '?'; showToast('Sadece A-E girin!', 'error'); }
+                    const num = e.target.dataset.num;
+                    const val = e.target.textContent.trim().toUpperCase();
+                    if (/[A-E\?]/.test(val) && val.length === 1) {
+                        if (val === '?') delete masterKey[num]; else masterKey[num] = val;
+                        syncTextarea(); renderKeyTable();
+                    } else { e.target.textContent = masterKey[num] || '?'; showToast('Sadece A-E girin!', 'error'); }
                 });
                 cell.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
             });
         }
 
-        function syncTextarea() { document.getElementById('ans-input').value = Object.keys(masterKey).sort((a, b) => parseInt(a) - parseInt(b)).map(k => `${k}.${masterKey[k]}`).join("  "); }
-        function shiftDownFrom(startNum) { startNum = parseInt(startNum); const sortedNums = Object.keys(masterKey).map(Number).sort((a, b) => b - a); let newMasterKey = {}; Object.keys(masterKey).forEach(k => { if (parseInt(k) < startNum) newMasterKey[k] = masterKey[k]; }); sortedNums.forEach(num => { if (num >= startNum) newMasterKey[String(num + 1)] = masterKey[String(num)]; }); newMasterKey[String(startNum)] = "?"; masterKey = newMasterKey; renderKeyTable(); syncTextarea(); showToast(`${startNum}. sorudan sonrası kaydırıldı.`, 'info'); }
-
-        function loadKey() {
-            const raw = document.getElementById('ans-input').value.trim(); if (!raw) return showToast('Boş!', 'error');
-            try { masterKey = {}; const cleanMatches = raw.toUpperCase().match(/[A-E]/g); if (cleanMatches) { cleanMatches.forEach((c, i) => { masterKey[String(i + 1)] = c; }); } showToast(`✅ Tabloya Aktarıldı.`, 'success'); renderKeyTable(); updateCounter(); }
-            catch (e) { showToast('❌ Hata!', 'error'); }
-        }
-
-        function downloadTxtBackup() {
-            if (Object.keys(masterKey).length === 0) return showToast('İndirilecek cevap yok!', 'error');
-            let txtContent = `--- Kayıtlı Cevap Anahtarı ---\n\n`;
-            Object.keys(masterKey).sort((a, b) => parseInt(a) - parseInt(b)).forEach(k => { txtContent += `${k}. Soru -> ${masterKey[k]}\n`; });
-            const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = "yedek_cevaplar.txt"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            showToast('💾 Cevap anahtarı indirildi.', 'success');
-        }
-
-        function clearAnswerKey() {
-            if (!confirm('Anahtar tamamen silinecek. Emin misiniz?')) return;
-            masterKey = {}; document.getElementById('ans-input').value = ''; lastVoiceQuestionNum = null; renderKeyTable(); updateCounter(); showToast('🗑️ Temizlendi.', 'info');
-        }
-
-        let recognition; let isRecording = false;
+        // ═══ SESLİ GİRİŞ ═══
         function toggleVoice() {
             const btn = document.getElementById('voice-btn');
             if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return showToast('Desteklenmiyor.', 'error');
             if (!recognition) {
-                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition; recognition = new SpeechRecognition(); recognition.lang = 'tr-TR'; recognition.continuous = true; recognition.interimResults = false;
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SR(); recognition.lang = 'tr-TR'; recognition.continuous = true; recognition.interimResults = false;
                 recognition.onresult = (event) => { processVoiceTranscript(event.results[event.results.length - 1][0].transcript.toLowerCase()); };
                 recognition.onerror = () => { showToast('Mikrofon hatası', 'error'); };
                 recognition.onend = () => { if (isRecording) { try { recognition.start(); } catch (err) { } } };
@@ -1056,7 +1033,6 @@
             else { isRecording = true; try { recognition.start(); } catch (err) { } btn.innerHTML = '🔴 Dinleniyor (Kapat)'; btn.classList.remove('btn-primary'); btn.classList.add('btn-danger'); }
         }
 
-        let lastVoiceQuestionNum = null;
         function processVoiceTranscript(text) {
             text = text.replace(/([0-9]+)/g, ' $1 ');
             const map = { 'adana': 'A', 'ankara': 'A', 'a': 'A', 'bursa': 'B', 'bolu': 'B', 'b': 'B', 'be': 'B', 'ceyhan': 'C', 'c': 'C', 'ce': 'C', 'denizli': 'D', 'diyarbakır': 'D', 'd': 'D', 'de': 'D', 'edirne': 'E', 'erzurum': 'E', 'e': 'E' };
@@ -1065,34 +1041,35 @@
             words.forEach(word => {
                 if (!isNaN(word) && word.trim() !== "") { lastVoiceQuestionNum = parseInt(word); }
                 else {
-                    let foundChar = null; for (let key in map) { if (word === key) { foundChar = map[key]; break; } }
+                    let foundChar = null;
+                    for (let key in map) { if (word === key) { foundChar = map[key]; break; } }
                     if (foundChar) {
-                        if (lastVoiceQuestionNum === null) { const keys = Object.keys(masterKey).map(Number).filter(n => !isNaN(n)); lastVoiceQuestionNum = (keys.length > 0 ? Math.max(...keys) : 0) + 1; }
+                        if (lastVoiceQuestionNum === null) { const ks = Object.keys(masterKey).map(Number).filter(n => !isNaN(n)); lastVoiceQuestionNum = (ks.length > 0 ? Math.max(...ks) : 0) + 1; }
                         masterKey[String(lastVoiceQuestionNum)] = foundChar; lastVoiceQuestionNum++; addedCount++;
                     }
                 }
             });
-            if (addedCount > 0) {
-                renderKeyTable(); syncTextarea(); updateCounter();
-                const rowTarget = document.querySelector(`tr[data-row-num="${String(lastVoiceQuestionNum - 1)}"]`);
-                if (rowTarget) { rowTarget.style.backgroundColor = '#dff9fb'; setTimeout(() => { rowTarget.style.backgroundColor = 'transparent'; }, 800); }
-            }
+            if (addedCount > 0) { renderKeyTable(); syncTextarea(); updateCounter(); }
         }
 
-        let isAddMode = false; let isDeleteMode = false;
+        // ═══ DÜZENLEME MODU ═══
         function toggleAddMode() { isAddMode = !isAddMode; isDeleteMode = false; updateEditModeUI(); }
         function toggleDeleteMode() { isDeleteMode = !isDeleteMode; isAddMode = false; updateEditModeUI(); }
-        function updateEditModeUI() { const btnAdd = document.getElementById('btn-add-hitbox'); const btnDel = document.getElementById('btn-delete-hitbox'); const viewer = document.getElementById('pdf-render-area'); btnAdd.style.background = isAddMode ? '#e67e22' : 'var(--p)'; btnAdd.innerHTML = isAddMode ? '🛑 Çık' : '➕ Şık Ekle'; btnDel.style.background = isDeleteMode ? '#e67e22' : '#e74c3c'; btnDel.innerHTML = isDeleteMode ? '🛑 Çık' : '🗑️ Şık Sil'; viewer.style.cursor = (isAddMode || isDeleteMode) ? 'crosshair' : 'default'; }
-
+        function updateEditModeUI() {
+            const ba = document.getElementById('btn-add-hitbox'), bd = document.getElementById('btn-delete-hitbox'), v = document.getElementById('pdf-render-area');
+            ba.style.background = isAddMode ? '#e67e22' : 'var(--p)'; ba.innerHTML = isAddMode ? '🛑 Çık' : '➕ Şık Ekle';
+            bd.style.background = isDeleteMode ? '#e67e22' : '#e74c3c'; bd.innerHTML = isDeleteMode ? '🛑 Çık' : '🗑️ Şık Sil';
+            v.style.cursor = (isAddMode || isDeleteMode) ? 'crosshair' : 'default';
+        }
         function clearAll() {
             if (!confirm('Tüm veriler silinecek!')) return;
             userAnswers = {}; renderKeyTable(); updateCounter(); window.lastClickedQuestion = null; lastVoiceQuestionNum = null;
             document.querySelectorAll('.label-tag').forEach(t => t.remove());
-            document.querySelectorAll('.hitbox').forEach(btn => {
-                btn.classList.remove('selected', 'wrong', 'correct-answer');
-                btn.style.background = ''; btn.style.borderColor = ''; btn.style.pointerEvents = 'auto'; btn.innerHTML = '';
-            });
+            document.querySelectorAll('.hitbox').forEach(b => { b.classList.remove('selected', 'wrong', 'correct-answer'); b.style.background = ''; b.style.borderColor = ''; b.style.pointerEvents = 'auto'; b.innerHTML = ''; });
         }
+
+        // ═══ PDF RENDER ═══
+        const observer = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting && pdfDoc) { const pn = parseInt(e.target.dataset.page); if (!renderedPages.has(pn)) { renderPage(pn); renderedPages.add(pn); } } }); }, { root: document.getElementById('viewer'), rootMargin: '300px' });
 
         async function renderPage(pageNum) {
             const pageData = jsonData.find(p => (getVal(p, 'page') || p['page ']) == pageNum); if (!pageData) return;
@@ -1102,152 +1079,144 @@
             const lbl = document.createElement('div'); lbl.className = 'page-number'; lbl.textContent = `S.${pageNum}`; wrapper.appendChild(lbl);
             const canvas = document.createElement('canvas'); canvas.width = vp.width; canvas.height = vp.height; wrapper.appendChild(canvas);
             await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-            const choices = getVal(pageData, 'choices') || []; choices.forEach(choice => renderHitboxFromCoords(wrapper, choice, scale));
+            (getVal(pageData, 'choices') || []).forEach(c => renderHitboxFromCoords(wrapper, c, scale));
             ph.replaceWith(wrapper); document.getElementById('current-page').textContent = pageNum;
         }
-
         function renderHitboxFromCoords(parent, choice, scale) {
-            const char = (getVal(choice, 'char') || '').trim(); if (!char) return; let rawQ = getVal(choice, 'parent_question'); const q = String(rawQ || '').trim().replace(/\s+/g, ''); if (!q || !/^\d+$/.test(q)) return;
+            const char = (getVal(choice, 'char') || '').trim(); if (!char) return;
+            const q = String(getVal(choice, 'parent_question') || '').trim().replace(/\s+/g, '');
+            if (!q || !/^\d+$/.test(q)) return;
             const btn = document.createElement('div'); btn.className = 'hitbox'; btn.dataset.question = q; btn.dataset.choice = char;
-            const x = (parseFloat(getVal(choice, 'x')) || 0) * scale, y = (parseFloat(getVal(choice, 'y')) || 0) * scale; const boxSize = 28, offsetX = 5, offsetY = 5;
-            btn.style.cssText = `left: ${Math.max(0, x - offsetX)}px; top: ${Math.max(0, y - offsetY)}px; width: ${boxSize}px; height: ${boxSize}px; z-index: 100;`;
-            btn.onclick = (e) => handleHitboxClick(e, btn); if (userAnswers[q] === char) btn.classList.add('selected'); parent.appendChild(btn);
+            const x = (parseFloat(getVal(choice, 'x')) || 0) * scale, y = (parseFloat(getVal(choice, 'y')) || 0) * scale;
+            btn.style.cssText = `left:${Math.max(0, x - 5)}px;top:${Math.max(0, y - 5)}px;width:28px;height:28px;z-index:100;`;
+            btn.onclick = e => handleHitboxClick(e, btn);
+            if (userAnswers[q] === char) btn.classList.add('selected');
+            parent.appendChild(btn);
         }
-
         function handleHitboxClick(e, btn) {
-            e.stopPropagation(); const q = btn.dataset.question; window.lastClickedQuestion = q; document.getElementById('last-clicked-info').textContent = `Son Soru: ${q}`;
-            if (panelVisible) {
-                const rowTarget = document.querySelector(`tr[data-row-num="${q}"]`);
-                if (rowTarget) { rowTarget.style.backgroundColor = '#ffeaa7'; setTimeout(() => { rowTarget.style.backgroundColor = 'transparent'; }, 1500); }
-            }
+            e.stopPropagation(); const q = btn.dataset.question; window.lastClickedQuestion = q;
+            document.getElementById('last-clicked-info').textContent = `Son Soru: ${q}`;
+            if (panelVisible) { const rt = document.querySelector(`tr[data-row-num="${q}"]`); if (rt) { rt.style.backgroundColor = '#ffeaa7'; setTimeout(() => { rt.style.backgroundColor = 'transparent'; }, 1500); } }
             if (isDeleteMode) {
-                const choice = prompt("1 - Sadece bu şıkkı sil\n2 - KOMPLE SİL ve sonrakileri geri kaydır\n\n(1 veya 2 yazın):");
-                if (!choice) return; const targetQ = parseInt(q);
-                if (choice === "2") {
+                const ch = prompt("1 - Sadece bu şıkkı sil\n2 - KOMPLE SİL ve kaydır\n(1 veya 2):");
+                if (!ch) return; const tq = parseInt(q);
+                if (ch === "2") {
                     document.querySelectorAll(`.hitbox[data-question="${q}"]`).forEach(h => h.remove());
-                    jsonData.forEach(pageData => { pageData.choices = pageData.choices.filter(c => parseInt(c.parent_question) !== targetQ); });
-                    if (userAnswers[targetQ]) delete userAnswers[targetQ];
-                    document.querySelectorAll('.hitbox').forEach(h => { const hQ = parseInt(h.dataset.question); if (hQ > targetQ) { h.dataset.question = String(hQ - 1); } });
-                    jsonData.forEach(pageData => { pageData.choices.forEach(c => { if (parseInt(c.parent_question) > targetQ) { c.parent_question = String(parseInt(c.parent_question) - 1); } }); });
-                    let newUserAnswers = {}; for (let key in userAnswers) { const kQ = parseInt(key); if (kQ > targetQ) newUserAnswers[String(kQ - 1)] = userAnswers[key]; else newUserAnswers[key] = userAnswers[key]; }
-                    userAnswers = newUserAnswers; showToast(`✅ Kaydırıldı!`, "success");
-                } else if (choice === "1") {
-                    const pageNum = parseInt(btn.closest('.page-box').dataset.page); const pageData = jsonData.find(p => p.page == pageNum);
-                    if (pageData) { pageData.choices = pageData.choices.filter(c => !(c.parent_question == q && c.char == btn.dataset.choice)); }
-                    if (userAnswers[q] === btn.dataset.choice) { delete userAnswers[q]; } btn.remove(); showToast(`Şık silindi.`, "info");
+                    jsonData.forEach(pd => { pd.choices = pd.choices.filter(c => parseInt(c.parent_question) !== tq); });
+                    if (userAnswers[tq]) delete userAnswers[tq];
+                    document.querySelectorAll('.hitbox').forEach(h => { const hq = parseInt(h.dataset.question); if (hq > tq) h.dataset.question = String(hq - 1); });
+                    jsonData.forEach(pd => { pd.choices.forEach(c => { if (parseInt(c.parent_question) > tq) c.parent_question = String(parseInt(c.parent_question) - 1); }); });
+                    let nUA = {}; for (let k in userAnswers) { const kq = parseInt(k); if (kq > tq) nUA[String(kq - 1)] = userAnswers[k]; else nUA[k] = userAnswers[k]; } userAnswers = nUA;
+                    showToast(`✅ Kaydırıldı!`, "success");
+                } else if (ch === "1") {
+                    const pn = parseInt(btn.closest('.page-box').dataset.page); const pd = jsonData.find(p => p.page == pn);
+                    if (pd) pd.choices = pd.choices.filter(c => !(c.parent_question == q && c.char == btn.dataset.choice));
+                    if (userAnswers[q] === btn.dataset.choice) delete userAnswers[q];
+                    btn.remove(); showToast(`Şık silindi.`, "info");
                 }
                 updateCounter(); return;
             }
             if (isAddMode) return;
-            const c = btn.dataset.choice; const was = btn.classList.contains('selected');
+            const c = btn.dataset.choice, was = btn.classList.contains('selected');
             document.querySelectorAll(`.hitbox[data-question="${q}"]`).forEach(h => h.classList.remove('selected'));
             if (was) delete userAnswers[q]; else { btn.classList.add('selected'); userAnswers[q] = c; }
             updateCounter();
         }
-
         document.getElementById('pdf-render-area').addEventListener('click', function (e) {
-            if (isAddMode) {
-                const pageBox = e.target.closest('.page-box'); if (!pageBox || e.target.closest('.hitbox')) return;
-                const rect = pageBox.getBoundingClientRect(); const x = (e.clientX - rect.left) / currentZoom; const y = (e.clientY - rect.top) / currentZoom;
-                const defaultNum = window.lastClickedQuestion ? (parseInt(window.lastClickedQuestion) + 1) : ""; const qNum = prompt("Soru Numarası:", defaultNum); if (!qNum) return;
-                const targetQ = parseInt(qNum); const existingBoxes = document.querySelectorAll(`.hitbox[data-question="${targetQ}"]`);
-                if (existingBoxes.length > 0) {
-                    const addChoice = prompt(`1 - Mevcut ${targetQ}. soruya ekle\n2 - Araya YENİ soru ekle (Sonrakileri ileri kaydır)`);
-                    if (addChoice === "2") {
-                        document.querySelectorAll('.hitbox').forEach(h => { const hQ = parseInt(h.dataset.question); if (hQ >= targetQ) { h.dataset.question = String(hQ + 1); } });
-                        jsonData.forEach(pageData => { pageData.choices.forEach(c => { if (parseInt(c.parent_question) >= targetQ) { c.parent_question = String(parseInt(c.parent_question) + 1); } }); });
-                        let newUserAnswers = {}; for (let key in userAnswers) { const kQ = parseInt(key); if (kQ >= targetQ) newUserAnswers[String(kQ + 1)] = userAnswers[key]; else newUserAnswers[key] = userAnswers[key]; }
-                        userAnswers = newUserAnswers; showToast(`✅ İleri kaydırıldı.`, "success"); renderKeyTable();
-                    } else if (addChoice !== "1") { return; }
-                }
-                const char = prompt(`Harf (A,B,C,D,E):`); if (!char) return; const charUpper = char.toUpperCase(); if (!['A', 'B', 'C', 'D', 'E'].includes(charUpper)) return;
-                const boxSize = 28; const scale = 2.0; const pageNum = parseInt(pageBox.dataset.page); const pageData = jsonData.find(p => p.page == pageNum);
-                if (pageData) { pageData.choices.push({ char: charUpper, parent_question: qNum, x: (x - (boxSize / 2)) / scale, y: (y - (boxSize / 2)) / scale, w: boxSize / scale, h: boxSize / scale }); }
-                const btn = document.createElement('div'); btn.className = 'hitbox'; btn.dataset.question = String(qNum).trim(); btn.dataset.choice = charUpper;
-                btn.style.cssText = `left: ${Math.max(0, x - (boxSize / 2))}px; top: ${Math.max(0, y - (boxSize / 2))}px; width: ${boxSize}px; height: ${boxSize}px; z-index: 100; display:flex; align-items:center; justify-content:center;`;
-                btn.onclick = (event) => handleHitboxClick(event, btn); pageBox.appendChild(btn); window.lastClickedQuestion = qNum; document.getElementById('last-clicked-info').textContent = `Son Soru: ${qNum}`;
+            if (!isAddMode) return;
+            const pageBox = e.target.closest('.page-box'); if (!pageBox || e.target.closest('.hitbox')) return;
+            const rect = pageBox.getBoundingClientRect(); const x = (e.clientX - rect.left) / currentZoom, y = (e.clientY - rect.top) / currentZoom;
+            const defaultNum = window.lastClickedQuestion ? (parseInt(window.lastClickedQuestion) + 1) : "";
+            const qNum = prompt("Soru Numarası:", defaultNum); if (!qNum) return;
+            const tq = parseInt(qNum);
+            const existing = document.querySelectorAll(`.hitbox[data-question="${tq}"]`);
+            if (existing.length > 0) {
+                const ac = prompt(`1 - Mevcut ${tq}. soruya ekle\n2 - YENİ soru ekle (kaydır)`);
+                if (ac === "2") {
+                    document.querySelectorAll('.hitbox').forEach(h => { const hq = parseInt(h.dataset.question); if (hq >= tq) h.dataset.question = String(hq + 1); });
+                    jsonData.forEach(pd => { pd.choices.forEach(c => { if (parseInt(c.parent_question) >= tq) c.parent_question = String(parseInt(c.parent_question) + 1); }); });
+                    let nUA = {}; for (let k in userAnswers) { const kq = parseInt(k); if (kq >= tq) nUA[String(kq + 1)] = userAnswers[k]; else nUA[k] = userAnswers[k]; } userAnswers = nUA;
+                    showToast(`✅ Kaydırıldı.`, "success"); renderKeyTable();
+                } else if (ac !== "1") return;
             }
+            const char = prompt(`Harf (A,B,C,D,E):`); if (!char) return;
+            const cu = char.toUpperCase(); if (!['A', 'B', 'C', 'D', 'E'].includes(cu)) return;
+            const bs = 28, scale = 2.0, pn = parseInt(pageBox.dataset.page), pd = jsonData.find(p => p.page == pn);
+            if (pd) pd.choices.push({ char: cu, parent_question: qNum, x: (x - (bs / 2)) / scale, y: (y - (bs / 2)) / scale, w: bs / scale, h: bs / scale });
+            const btn = document.createElement('div'); btn.className = 'hitbox'; btn.dataset.question = String(qNum).trim(); btn.dataset.choice = cu;
+            btn.style.cssText = `left:${Math.max(0, x - (bs / 2))}px;top:${Math.max(0, y - (bs / 2))}px;width:${bs}px;height:${bs}px;z-index:100;display:flex;align-items:center;justify-content:center;`;
+            btn.onclick = ev => handleHitboxClick(ev, btn); pageBox.appendChild(btn);
+            window.lastClickedQuestion = qNum; document.getElementById('last-clicked-info').textContent = `Son Soru: ${qNum}`;
         });
-
         document.getElementById('viewer').addEventListener('wheel', function (e) {
             if (e.ctrlKey) {
-                e.preventDefault(); const renderArea = document.getElementById('pdf-render-area');
-                if (e.deltaY < 0) { currentZoom += 0.1; } else { currentZoom -= 0.1; } currentZoom = Math.max(0.5, Math.min(currentZoom, 3.0));
-                renderArea.style.transform = `scale(${currentZoom})`; renderArea.style.transformOrigin = 'top center';
+                e.preventDefault(); if (e.deltaY < 0) currentZoom += 0.1; else currentZoom -= 0.1;
+                currentZoom = Math.max(0.5, Math.min(currentZoom, 3.0));
+                const ra = document.getElementById('pdf-render-area'); ra.style.transform = `scale(${currentZoom})`; ra.style.transformOrigin = 'top center';
             }
         }, { passive: false });
-
         document.getElementById('viewer').addEventListener('scroll', () => {
-            const boxes = document.querySelectorAll('.page-box'); let visiblePage = null;
-            boxes.forEach(box => { const rect = box.getBoundingClientRect(); if (rect.top >= -100 && rect.top <= window.innerHeight / 2) visiblePage = box.dataset.page; });
-            if (visiblePage) document.getElementById('current-page').textContent = visiblePage;
+            const boxes = document.querySelectorAll('.page-box'); let vp = null;
+            boxes.forEach(b => { const r = b.getBoundingClientRect(); if (r.top >= -100 && r.top <= window.innerHeight / 2) vp = b.dataset.page; });
+            if (vp) document.getElementById('current-page').textContent = vp;
         });
 
-        function addLabel(targetElement, text, className) {
-            if (targetElement.querySelector('.label-tag')) return;
-            const tag = document.createElement('div'); tag.className = 'label-tag ' + className; tag.textContent = text; targetElement.appendChild(tag);
-        }
+        // ═══ PANEL ═══
+        panelToggle.addEventListener('click', () => {
+            panelVisible = !panelVisible;
+            if (panelVisible) { panel.classList.remove('hidden'); panelToggle.classList.remove('panel-hidden'); panelToggle.innerHTML = '☰'; panelToggle.style.right = '380px'; document.getElementById('page-indicator').style.right = '400px'; }
+            else { panel.classList.add('hidden'); panelToggle.classList.add('panel-hidden'); panelToggle.innerHTML = '◀'; panelToggle.style.right = '20px'; document.getElementById('page-indicator').style.right = '20px'; }
+        });
 
+        // ═══ SONUÇ ═══
+        function addLabel(el, text, cls) { if (el.querySelector('.label-tag')) return; const t = document.createElement('div'); t.className = 'label-tag ' + cls; t.textContent = text; el.appendChild(t); }
         function finalize() {
             if (!Object.keys(masterKey).length) return showToast('⚠️ Cevap anahtarı eksik', 'error');
             if (countdownInterval) finishTimer(true);
-            let dogru = 0; let yanlis = 0;
-            const isaretlenenSorular = Object.keys(userAnswers).filter(q => userAnswers[q] && userAnswers[q].trim() !== '');
-            if (isaretlenenSorular.length === 0) return showToast('⚠️ Değerlendirilecek hiçbir soru işaretlemediniz!', 'error');
+            let dogru = 0, yanlis = 0;
+            const isaretlenen = Object.keys(userAnswers).filter(q => userAnswers[q] && userAnswers[q].trim() !== '');
+            if (!isaretlenen.length) return showToast('⚠️ Soru işaretlemediniz!', 'error');
             document.querySelectorAll('.hitbox').forEach(h => h.classList.remove('wrong', 'correct-answer'));
             document.querySelectorAll('.label-tag').forEach(t => t.remove());
-            isaretlenenSorular.forEach(soruNo => {
-                const kullaniciCevap = userAnswers[soruNo].toUpperCase(); const dogruCevap = masterKey[soruNo];
-                if (!dogruCevap) return;
-                if (kullaniciCevap === dogruCevap.toUpperCase()) {
-                    dogru++; const box = document.querySelector(`.hitbox[data-question="${soruNo}"][data-choice="${kullaniciCevap}"]`);
-                    if (box) { box.classList.add('correct-answer'); addLabel(box, '✅', 'label-correct'); }
-                } else {
-                    yanlis++; const uBox = document.querySelector(`.hitbox[data-question="${soruNo}"][data-choice="${kullaniciCevap}"]`);
-                    if (uBox) { uBox.classList.add('wrong'); addLabel(uBox, '❌', 'label-wrong'); }
-                    const cBox = document.querySelector(`.hitbox[data-question="${soruNo}"][data-choice="${dogruCevap}"]`);
-                    if (cBox) { cBox.classList.add('correct-answer'); addLabel(cBox, 'Doğru: ' + dogruCevap, 'label-correct'); }
+            isaretlenen.forEach(sn => {
+                const uc = userAnswers[sn].toUpperCase(), dc = masterKey[sn]; if (!dc) return;
+                if (uc === dc.toUpperCase()) { dogru++; const b = document.querySelector(`.hitbox[data-question="${sn}"][data-choice="${uc}"]`); if (b) { b.classList.add('correct-answer'); addLabel(b, '✅', 'label-correct'); } }
+                else {
+                    yanlis++; const ub = document.querySelector(`.hitbox[data-question="${sn}"][data-choice="${uc}"]`); if (ub) { ub.classList.add('wrong'); addLabel(ub, '❌', 'label-wrong'); }
+                    const cb = document.querySelector(`.hitbox[data-question="${sn}"][data-choice="${dc}"]`); if (cb) { cb.classList.add('correct-answer'); addLabel(cb, 'Doğru: ' + dc, 'label-correct'); }
                 }
             });
-            const net = dogru - (yanlis / 4); const st = document.getElementById('stats-card');
+            const net = dogru - (yanlis / 4), st = document.getElementById('stats-card');
             if (!panelVisible) panelToggle.click();
             st.style.display = 'block';
             st.innerHTML = `<h3>📊 Değerlendirme Sonucu</h3>
-                <p style="font-size:12px; margin:0; opacity:0.8;">(Yalnızca işaretlediğin ${isaretlenenSorular.length} soru hesaplandı)</p>
-                <div style="display:flex;justify-content:space-around;margin:15px 0;">
-                    <div><div style="font-size:24px;color:#2ecc71;">${dogru}</div><small>Doğru</small></div>
-                    <div><div style="font-size:24px;color:#e74c3c;">${yanlis}</div><small>Yanlış</small></div>
-                </div>
-                <div style="font-size:1.8em;font-weight:bold;color:#f1c40f;">NET: ${net.toFixed(2)}</div>
-                <button class="btn btn-purple" style="margin-top: 12px;" onclick="resolveMistakes()">🔄 Odak Modu (Yanlışları Çöz)</button>
-                <button class="btn btn-success" style="margin-top: 5px;" onclick="exitAnalysisMode()">👁️ Analiz Modunu Kapat (Devam Et)</button>`;
+            <p style="font-size:12px;margin:0;opacity:0.8;">(${isaretlenen.length} soru hesaplandı)</p>
+            <div style="display:flex;justify-content:space-around;margin:15px 0;">
+                <div><div style="font-size:24px;color:#2ecc71;">${dogru}</div><small>Doğru</small></div>
+                <div><div style="font-size:24px;color:#e74c3c;">${yanlis}</div><small>Yanlış</small></div>
+            </div>
+            <div style="font-size:1.8em;font-weight:bold;color:#f1c40f;">NET: ${net.toFixed(2)}</div>
+            <button class="btn btn-purple" style="margin-top:12px;" onclick="resolveMistakes()">🔄 Odak Modu</button>
+            <button class="btn btn-success" style="margin-top:5px;" onclick="exitAnalysisMode()">👁️ Analizi Kapat</button>`;
             st.scrollIntoView({ behavior: 'smooth' }); saveSessionToDisk(false);
         }
-
         function resolveMistakes() {
-            const correctQs = new Set();
-            Object.keys(userAnswers).forEach(q => {
-                if (masterKey[q] && userAnswers[q].toUpperCase() === masterKey[q].toUpperCase()) correctQs.add(q);
-                else delete userAnswers[q];
+            const cq = new Set();
+            Object.keys(userAnswers).forEach(q => { if (masterKey[q] && userAnswers[q].toUpperCase() === masterKey[q].toUpperCase()) cq.add(q); else delete userAnswers[q]; });
+            document.querySelectorAll('.hitbox').forEach(b => {
+                const q = b.dataset.question, lbl = b.querySelector('.label-tag'); if (lbl) lbl.remove();
+                if (cq.has(q)) { if (b.classList.contains('selected')) { b.style.pointerEvents = 'none'; b.style.background = 'rgba(39,174,96,0.8)'; b.style.borderColor = '#1e8449'; b.innerHTML = '✅'; b.style.fontSize = '14px'; } else b.style.pointerEvents = 'none'; }
+                else { b.classList.remove('wrong', 'correct-answer', 'selected'); b.style.pointerEvents = 'auto'; b.style.background = ''; b.style.borderColor = ''; b.innerHTML = ''; }
             });
-            document.querySelectorAll('.hitbox').forEach(btn => {
-                const q = btn.dataset.question; const lbl = btn.querySelector('.label-tag'); if (lbl) lbl.remove();
-                if (correctQs.has(q)) {
-                    if (btn.classList.contains('selected')) { btn.style.pointerEvents = 'none'; btn.style.background = 'rgba(39, 174, 96, 0.8)'; btn.style.borderColor = '#1e8449'; btn.innerHTML = '✅'; btn.style.fontSize = '14px'; }
-                    else { btn.style.pointerEvents = 'none'; }
-                } else {
-                    btn.classList.remove('wrong', 'correct-answer', 'selected'); btn.style.pointerEvents = 'auto'; btn.style.background = ''; btn.style.borderColor = ''; btn.innerHTML = '';
-                }
-            });
-            updateCounter(); document.getElementById('stats-card').style.display = 'none'; showToast('🔄 Odak Modu: Sadece yapamadığın sorular sıfırlandı!', 'info');
+            updateCounter(); document.getElementById('stats-card').style.display = 'none';
+            showToast('🔄 Odak Modu aktif!', 'info');
         }
-
         function exitAnalysisMode() {
-            document.querySelectorAll('.hitbox').forEach(btn => {
-                const q = btn.dataset.question; btn.classList.remove('wrong', 'correct-answer'); btn.style.pointerEvents = 'auto'; btn.style.background = ''; btn.style.borderColor = ''; btn.innerHTML = '';
-                if (userAnswers[q] === btn.dataset.choice) btn.classList.add('selected'); else btn.classList.remove('selected');
+            document.querySelectorAll('.hitbox').forEach(b => {
+                const q = b.dataset.question; b.classList.remove('wrong', 'correct-answer'); b.style.pointerEvents = 'auto'; b.style.background = ''; b.style.borderColor = ''; b.innerHTML = '';
+                if (userAnswers[q] === b.dataset.choice) b.classList.add('selected'); else b.classList.remove('selected');
             });
-            document.getElementById('stats-card').style.display = 'none'; updateCounter(); showToast('👁️ Analiz modundan çıkıldı.', 'info');
+            document.getElementById('stats-card').style.display = 'none'; updateCounter(); showToast('👁️ Analiz kapatıldı.', 'info');
         }
     </script>
 </body>
