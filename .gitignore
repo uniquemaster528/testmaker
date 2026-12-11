@@ -1,9 +1,16 @@
+# Derleme çıktıları
+*.exe
+*.spec
+build/
+dist/
 __pycache__/
 *.pyc
-.env
-*.pdf
-1.pdf
-debug.py
-dist/
-build/
-*.spec
+
+# Geçici dosyalar
+current.pdf
+ocr_debug.txt
+ai_debug.txt
+
+# IDE
+.vscode/
+.idea/
